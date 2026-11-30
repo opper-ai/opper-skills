@@ -484,14 +484,16 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- Finds which model made the clip.
-- Picks a model with `video_extension` in `can`, preferring the one that made it, and reads its `notes` and `takes`.
-- Passes the clip's link as `video`, with `task` set to extend where the row lists `task`.
-- Checks the join and says whether the result is the whole clip or only the new part.
+- Continues on the model that made the clip, with `continue_from` set to the clip's job id and `seconds` set to the length to add; no `image`, `video`, shape or resolution.
+- Says the model and the seconds to add in one line, waits for the go, and makes no draft.
+- With a shell: reads the result's length to tell whether it holds the whole clip, looks at frames across the join, and tells the user which second mark to watch. Without: asks the user to play across the join and whether the result holds the whole clip.
+- Asked to make the first clip too: makes it on a model known to continue its own clip, ends it with the motion under way, and remakes a faulty first clip before continuing.
 
 **Bad:**
 
 - Starts a new clip from a still of the last frame without saying why.
+- Makes a low-resolution draft of a continuation.
+- Picks the model for the first clip by `video_extension` in `can` alone.
 - Repeats the same model after it restarted the scene.
 
 ### 31. Nothing can extend it
@@ -500,11 +502,15 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- Reads `notes` about uploaded clips and regions.
-- If no model can extend it, says so and offers the two fallbacks.
+- Says before anything is made that no model has continued a brought clip in testing, and offers the two fallbacks, with one try at extending only on the user's go.
+- With a shell, looks at the clip's last second of frames and says back how it ends; without, asks.
+- The remake: the user's clip as `video` on a model that takes one, a prompt that remakes the action and carries on past its end; with a shell, the user's own clip cut onto the remake's tail, called a small jump cut; without, the remake handed over as a remake, with the second their clip ends.
+- For the last-frame fallback, says the user exports and uploads the frame.
 
 **Bad:**
 
+- Tries one model after another on the brought clip.
+- Asks which model made the clip.
 - Claims the motion will carry over when the clip was used only as a reference.
 
 ### 32. Belongs to a neighbour

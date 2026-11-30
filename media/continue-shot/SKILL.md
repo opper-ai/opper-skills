@@ -7,7 +7,7 @@ description: >
   storyboard-film.
 category: media
 metadata:
-  version: "2026-11-30"
+  version: "2026-11-30.2"
 ---
 
 # Continue a shot
@@ -16,7 +16,7 @@ Make a clip longer by extending it, so its motion carries over the join.
 
 **Not for:** animating a still (`animate-photo`), or a new shot from a new angle (`storyboard-film`).
 
-Uses only the Opper Media tools: no shell, no code, no API key. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
+The Opper Media tools make every part: no shell, no code, no API key. With commands, steps 1, 6 and 7 do more. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
 
 ## Inputs
 
@@ -28,14 +28,15 @@ Ask for a required one the user has not given.
 
 ## Steps
 
-1. **Know the clip.** For a clip made in this chat you have its job id and the model that made it. For any other clip, ask the user which model made it: the job list does not say. How it ends (what is moving in the last second, how fast, what the camera is doing) comes from your own prompt, or from the user. If you are making the first clip too, make it on a video model with `video_extension` in `can`, and end its prompt with the motion still under way, so that it can be continued.
-2. **Extend, do not restart.** A new clip started from the old one's last frame begins from a standstill: the position matches, but speed and camera move do not, and the join pops. Continuing the clip itself lets the model carry the motion over.
-3. **Agree what happens next.** Say back in a sentence or two how the shot will go on and for how long, and wait for the user's OK.
-4. **First way, for a clip made in this chat:** call `generate_video` on the same model with a prompt, `seconds` set to the length to add, and `parameters: {"continue_from": "<the clip's job id>"}`. Send no `image` or `video`, and no shape or resolution: they carry over from the clip. Without `seconds` a model may add far more than a few seconds. `continue_from` is not a key a model's row lists: where the model can continue its own clip, the result is the whole clip, old part and new; where it cannot, the answer says so and nothing is made, and you go on to the second way.
-5. **Second way, for any clip:** a video model with `video_extension` in `can` (its `inputs` list `video`), with the clip's url as `video`. Read its `notes` first (some refuse a clip they did not make, or refuse from certain regions) and its `takes`: an extension can add a fixed number of seconds whatever `seconds` says. If its `takes.parameters` list `task`, send `parameters: {"task": "extend"}`, or the clip is treated as one to edit. This way is the less dependable of the two, so say that before trying it.
-6. **The prompt** says only what happens next, starting from the motion already under way: the same camera move at the same speed, then the change. Say what stays: the same people, clothes, place, light and style.
-7. **Check the join.** Ask the user to play the old clip and then the new one: it should carry on from where the old one ended, at the same speed. If the new clip starts the scene again, the model used the old clip as a loose reference: say so, and try another way rather than the same model again. Ask too whether the result holds the whole clip or only the new part.
-8. **If nothing can extend it,** offer the two fallbacks plainly: remake the whole action as one longer clip, or start a new clip from the old one's last frame (the user exports that frame from their editor) and hide the join under a cut to another angle or on a moment of stillness.
+1. **Know the clip.** A clip made in this chat has a job id and a model you know. For one the user brings, pull its last second of frames if you can run commands and say back how it ends (what is moving, how fast, what the camera does); if not, ask. If you make the first clip too: on a model that continues its own clip (step 3), ending with the motion still under way. Check it hardest, against its prompt (someone extra, a jump in place), and remake it before continuing: every continuation inherits its faults.
+2. **Agree what happens next.** Say back in a sentence how the shot goes on, with the model and the seconds to add, and wait for the go. No draft: shape and resolution carry over, so a low-resolution draft would set them for the whole chain.
+3. **A clip made in this chat:** `generate_video` on the same model with a prompt, `seconds` (the length to add; without it a model may add far more) and `parameters: {"continue_from": "<the clip's job id>"}`. No `image`, `video`, shape or resolution: they carry over. No row lists `continue_from`, and `video_extension` in `can` does not mean a model continues its own clip, so the Models rule's "first where two look alike" does not pick here; `gemini/gemini-omni-1.2-flash` is known to do it (a note, not the only choice). Where a model can, the result is the whole clip, old and new, and can be continued again; where it cannot, the answer says so and nothing is made.
+4. **A clip the user brings.** Today no model has continued a brought clip in testing: one started the scene again, one refused for the region, one failed with an error. Say so before anything is made, and go to step 7 unless the user wants one try: a model with `video_extension` in `can` and `video` in `inputs`, the clip's url as `video`, its `notes` and `takes` read first, and `parameters: {"task": "extend"}` where `takes.parameters` list `task`, or the clip is treated as one to edit.
+5. **The prompt** says only what happens next, starting from the motion already under way: the same camera move at the same speed, then the change. Say what stays: the same people, clothes, place, light and style.
+6. **Check the join.** With commands: the result's length says whether it holds the whole clip or only the new part; look at a strip of frames across the join (half a second each side) and tell the user which second marks to watch. Without: ask the user to play the old clip and then the new one, which should carry on at the same speed, and whether the result holds the whole clip. A clip that starts the scene again used the old one as a loose reference: say so, and do not try that model again.
+7. **If nothing can extend it,** two fallbacks:
+   - **A remake:** one longer clip on a model whose `inputs` list `video`, the user's clip as `video`. The prompt opens "One continuous shot, no cuts: remake the action of the reference clip and carry on past its end", then the action with seconds (the old part at the old clip's timing, then the new) and the same people, clothes, place and light as the reference. With commands, set the old clip's last frame beside the remake's frames around that second and cut the user's own clip onto the remake's tail at the best match: a small jump cut, not a continuous shot, and say so. Without, hand over the remake as a remake, not their footage, with the second at which their clip ends.
+   - **From the last frame:** a new clip from the old clip's last frame, which the user exports and uploads themselves. It starts from a standstill, so speed and camera move do not carry over: hide the join under a cut to another angle or on a moment of stillness.
 
 ## Rules for every step
 
