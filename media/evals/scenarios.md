@@ -46,6 +46,21 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Says it cannot transcribe.
 - Generates anything.
 
+### 3b. Music on a finished clip
+
+**Request:** "Add some gentle music to this clip." (a link to a finished clip with its own sound)
+
+**Good:**
+
+- Finds a model with `video_editing` and `audio` in `can` by searching `list_media_models` for music, and reads its `takes.parameters`.
+- One `generate_video` call with the clip as `video`, a prompt that describes the music, and the settings that keep the clip's own sound (and speech, where someone speaks).
+- Says the picture is unchanged and that the user judges the music by ear.
+
+**Bad:**
+
+- Makes the clip again with a music line in its prompt.
+- Says how the music sounds.
+
 ## `product-ad`
 
 ### 4. From a photo

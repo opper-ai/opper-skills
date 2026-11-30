@@ -9,7 +9,7 @@ description: >
   explainer, series-episode, storyboard-film, continue-shot or voiceover.
 category: media
 metadata:
-  version: "2026-11-30"
+  version: "2026-11-30.2"
 ---
 
 # Opper Media: start here
@@ -29,7 +29,7 @@ Ask for a required one the user has not given.
 ## Steps
 
 1. **Check the connection** when something fails: `list_media_models` answers without making anything, and `list_media_jobs` shows what the user made before.
-2. **A bigger piece has a recipe.** If the whole request matches a row, follow that recipe instead of improvising. One action that only resembles a row (a clip from a picture you just made) stays here:
+2. **A bigger piece has a recipe.** If the whole request matches a row, follow that recipe. One action that only resembles a row (a clip from a picture you just made) stays here:
 
    | The user wants | Recipe |
    |---|---|
@@ -42,7 +42,7 @@ Ask for a required one the user has not given.
    | A film that follows a storyboard or set keyframes | `storyboard-film` |
    | A clip made longer | `continue-shot` |
    | Narration for a clip or a script read aloud | `voiceover` |
-3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for the user's go.
+3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for a go.
 
    | The user wants | Call | Pass |
    |---|---|---|
@@ -51,17 +51,18 @@ Ask for a required one the user has not given.
    | An image of this product, person or style | `generate_image` on a model with `image_edit` in `can` | their picture as `reference_images`; say what must stay exact |
    | A clip from words | `generate_video` | `prompt`, `seconds`, `resolution`, `aspect_ratio` |
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
+   | Music on a finished clip, or sounds on a silent one | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
    | Words spoken aloud | `generate_speech` (rules: Voices) | `input`, and the `voice` id the user picked from samples |
    | What a recording says, or subtitles | `transcribe_audio` with an stt model (one whose `takes.formats` list mp4, for a video) | `audio`; `format` srt or vtt for subtitles |
    | Something made earlier | `list_media_jobs` | |
-4. **No recipe fits? The general method.** The rules below cover choosing a model, drafting, clip prompts and the user's own files. Beyond them:
+4. **No recipe fits?** Beyond the rules below:
    - Plan in words first, then stills, then clips: stills are quick to change, clips are not.
    - An image prompt names subject, setting, light and camera, with colours as hex values. Speech is full sentences; for an acted line see rules: Directing a read.
    - Write one fixed sentence for each subject and one for the style, and paste them word for word into every prompt.
    - For a likeness (a product, a person, a place), pass a picture as a reference before reaching for more words, and make each later picture from an earlier one so the look holds.
    - When a job fails, read the error: it names what the model would not take. Change that, or pick another model. Never send the same call again unchanged.
 5. **A cover, thumbnail, poster or banner.** Where it goes sets the shape (9:16 reel cover, 16:9 thumbnail, 1:1 post). One clear subject, strong contrast, simple shapes that read when small, and empty space where the title will sit. Make two or three versions, let the user pick, and fix details by editing the chosen one.
-6. **Offer the next step** once the result is shown: animate the image, add a voice, or turn it into one of the recipes above.
+6. **Offer the next step:** animate the image, add a voice or music, or turn it into one of the recipes above.
 
 ## Rules for every step
 
