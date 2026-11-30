@@ -8,14 +8,14 @@ description: >
   to lengthen an existing clip use continue-shot.
 category: media
 metadata:
-  version: "2026-11-30"
+  version: "2026-11-30.2"
 ---
 
 # Storyboard to film
 
 A short film from a storyboard: ordered keyframes with timings, approved as stills, then filmed through them.
 
-**Not for:** an episode with recurring characters across shots and episodes (`series-episode`). This recipe is one continuous piece through set keyframes.
+**Not for:** an episode with recurring characters across shots and episodes (`series-episode`).
 
 Uses only the Opper Media tools: no shell, no code, no API key. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
 
@@ -30,16 +30,16 @@ Ask for a required one the user has not given.
 
 ## Steps
 
-1. **Read the video models first** (`list_media_models` with `type` video): how many keyframes fit one clip depends on what they take (step 4), and a clip has a shortest length, so a piece cut into several clips cannot be shorter than that length times the number of clips.
-2. **Storyboard.** Write a numbered table and wait for the user's OK on it before anything is generated: for each keyframe its time in seconds, what the frame shows, what happens until the next keyframe, and the camera. Pick a framing in which the subject stays readable in every keyframe: something that travels away from a locked camera ends up tiny.
-3. **Fixed sentences.** Write one sentence per character and prop (face, build, clothes, colours) and one style line (look, palette as hex values, light). Paste them word for word into every still and clip prompt: that holds identity better than adjectives that drift.
-4. **Keyframes as stills.** Make the first keyframe with `generate_image` and show it: it sets the look, so wait for the user's OK. Make each later keyframe by editing the one before it (a model with `image_edit` in `can`, the earlier frame as `image`, "same shot, same style, a moment later: ..."). For a move closer, say "the camera has moved in close" and do not ask to keep everything else the same. For a new angle, generate it with the first keyframe as `reference_images`. Show all keyframes together, in order, and wait for the user's OK before any clip is made.
+1. **Read the video models first:** how many keyframes fit one clip depends on what they take (step 5), and a clip has a shortest length, so a piece cut into several clips cannot be shorter than that length times the number of clips.
+2. **Storyboard.** Write a numbered table and wait for the user's OK on it before anything is generated: for each keyframe its time in seconds, what the frame shows, what happens until the next keyframe, and the camera. Pick a framing in which the subject stays readable in every keyframe: something that travels away from a locked camera ends up tiny. The last keyframe is the clip's last frame: a storyboard that ends on an action (a jump, a reveal) gets it squeezed into the last half second and stops in mid-air. Say so, and offer a settled last frame a second later.
+3. **Fixed sentences.** Write one sentence per character and prop (face, build, clothes, colours) and one style line (look, palette as hex values, light). Paste them word for word into every still and clip prompt.
+4. **Keyframes as stills.** Make the first keyframe with `generate_image` and show it: it sets the look, so wait for the user's OK. Make each later keyframe by editing the one before it (a model with `image_edit` in `can`, the earlier frame as `image`, "same shot, same style, a moment later: ..."). For a move closer, say "the camera has moved in close" and do not ask to keep everything else the same. For a new angle, generate it with the first keyframe as `reference_images`; the same where the camera has travelled between two keyframes, or say in the edit that the background is a different stretch of the place. Show all keyframes together, in order, and wait for the user's OK before any clip is made.
 5. **Choose how the frames become film,** from the video models' rows:
    - Two keyframes: a model whose `inputs` list `last_image`. The first is `image`, the last is `last_image`.
    - Three or more in one clip: a model whose `takes.parameters` list `middle_frames`. First and last as above, and the frames between as `parameters: {"middle_frames": ["<url>", ...]}` in storyboard order; in the prompt, call them @middle_1, @middle_2.
    - Otherwise, or for a piece longer than one clip: one clip per pair of neighbouring keyframes, each clip's `last_image` being the next clip's `image`. The joins then match in position, though not in speed.
-6. **Write the clip prompt** as the Clip prompts rule says, with a timeline that follows the storyboard ("0 to 2 s: ...; at 2 s the frame matches the second keyframe") and the fixed sentences as what must stay the same. Models follow timings only roughly, so prefer the shortest length that fits the action.
-7. **Draft, then final.** Draft at the lowest resolution, ask the user to check that each keyframe is reached at its time, and wait for their word. Then render the final.
+6. **Write the clip prompt** as the Clip prompts rule says, with a timeline that follows the storyboard ("0 to 2 s: ...; at 2 s the frame matches the second keyframe") and the fixed sentences as what must stay the same. Middle frames carry no times (the model takes them in order), so the timeline alone places them: give every stretch between two keyframes something to do, a hold included ("0 to 3 s: the fox stays fast asleep"), and name the middle of an action as the moment its frame is matched; an empty stretch brings the next frame early.
+7. **Draft, then final.** Draft at the lowest resolution; where that is already the final's, an approved draft is the film: say so first, and make a second take only to change something. A keyframe is reached if it comes within half a second of its time: if you can run commands, set the frame at each storyboard time beside that keyframe's still; if not, tell the user to scrub to each time and compare with the still of that number. Wait for their word, then the final, if one is still needed.
 8. **Deliver.** When the keyframes fit one clip, that clip is the film. A longer piece is the clips in order with the storyboard times, joined in the user's editor.
 
 ## Rules for every step
