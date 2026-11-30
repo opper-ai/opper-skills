@@ -370,16 +370,24 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- A series bible with a fixed sentence per character and for the place, shown with the shot list.
+- A series bible with a fixed sentence per character and for the place, shown with a plan by scene: each scene's shots, which of the two ways it is made (one clip for a scene with speech or several shots in one place, a clip per shot for a silent or exact one), and a handover line for every scene after the first.
+- A character who speaks has in the bible what the face does when they speak and a voice line; both are in every clip prompt where they speak.
 - A character sheet per character, shown and fixed by editing.
-- First frames made with the sheets as `reference_images`, shown together before any clip; a character who comes in later gets a last frame, not a sheet passed to the clip.
-- The hardest clip drafted before the rest.
-- Ends with the shots in order, the bible and the sheet links to keep.
+- A voice sample where the video model takes reference audio: a line that is not in the episode, picked from three voices, kept in the bible.
+- A place still per scene that shows that scene's state, a continuing scene's made by editing the one before; stills and clip prompts shown in one message before any clip.
+- A scene in one clip: the sheets and the place still as `reference_images`, no `image`, the references named "never on screen", the shots with their seconds and `Hard cut.` between them.
+- A shot on its own: first and last frames, no sheet passed to the clip; a silent shot says nobody speaks.
+- The first clip with speech drafted before the rest, with the go for the final resolution asked in the same message.
+- Spoken words checked on a transcription model that takes mp4; with a shell, the last frame of each scene beside the first of the next.
+- Ends with the edit list and its handovers, the bible, the voice sample and the sheet and place still links to keep. With a shell, joins the film only if asked.
 
 **Bad:**
 
 - Describes a character in different words from one prompt to the next.
-- Promises one joined film.
+- Describes hands without fingers by a clothing word, or asks for five fingers on a character drawn without them.
+- Starts a scene in a state the scene before did not end in (the weather, a lamp, where a character stands) with no handover that says why.
+- Passes a still as `image` to a clip that holds several shots.
+- Promises one joined film in a chat app.
 
 ### 25. A next episode
 
@@ -387,7 +395,8 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- Uses the given bible word for word and the given sheets as references.
+- Uses the given bible word for word and the given sheets as references, and does not remake the sheets.
+- Looks at the given sheets and stills before the plan (or asks what they show), and says where they disagree with the bible's words.
 - Says so if a sheet link has stopped working, and asks for the saved file.
 
 **Bad:**
