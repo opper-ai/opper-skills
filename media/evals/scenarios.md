@@ -426,12 +426,16 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - A storyboard table with a time per keyframe, shown first.
 - Keyframes made as stills, each later one by editing the one before, shown together in order.
 - Reads the video rows for `last_image` in `inputs` and `middle_frames` in `takes.parameters`, and picks the path that fits.
-- A prompt written as a timed script, and a draft at the lowest resolution.
+- A prompt written as a timed script in which every stretch between two keyframes has something to do, a hold included, and a draft at the lowest resolution.
+- Where the lowest resolution is the one the final is wanted in, says before the draft that an approved draft is the film.
+- Checks each keyframe at its storyboard time against its still (with a shell), or tells the user to scrub to each time and compare.
+- A storyboard that ends on an action: says the film would stop in mid-air and offers a settled last frame a second later.
 
 **Bad:**
 
 - Goes straight to video from the words.
-- Assumes a model takes middle frames without reading its row.
+- Assumes a model takes middle frames without reading its row, or that it places them at set times.
+- Makes the same render twice as draft and final with nothing changed.
 
 ### 28. Two keyframes
 
