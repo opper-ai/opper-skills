@@ -8,7 +8,7 @@ description: >
   to lengthen an existing clip use continue-shot.
 category: media
 metadata:
-  version: "2026-11-30.2"
+  version: "2026-12-01"
 ---
 
 # Storyboard to film
@@ -40,7 +40,7 @@ Ask for a required one the user has not given.
    - Otherwise, or for a piece longer than one clip: one clip per pair of neighbouring keyframes, each clip's `last_image` being the next clip's `image`. The joins then match in position, though not in speed.
 6. **Write the clip prompt** as the Clip prompts rule says, with a timeline that follows the storyboard ("0 to 2 s: ...; at 2 s the frame matches the second keyframe") and the fixed sentences as what must stay the same. Middle frames carry no times (the model takes them in order), so the timeline alone places them: give every stretch between two keyframes something to do, a hold included ("0 to 3 s: the fox stays fast asleep"), and name the middle of an action as the moment its frame is matched; an empty stretch brings the next frame early.
 7. **Draft, then final.** Draft at the lowest resolution; where that is already the final's, an approved draft is the film: say so first, and make a second take only to change something. A keyframe is reached if it comes within half a second of its time: if you can run commands, set the frame at each storyboard time beside that keyframe's still; if not, tell the user to scrub to each time and compare with the still of that number. Wait for their word, then the final, if one is still needed.
-8. **Deliver.** When the keyframes fit one clip, that clip is the film. A longer piece is the clips in order with the storyboard times, joined in the user's editor.
+8. **Deliver.** When the keyframes fit one clip, that clip is the film. A longer piece is the clips in order with the storyboard times, joined as the Joining rule says.
 
 ## Rules for every step
 
@@ -59,6 +59,6 @@ Ask for a required one the user has not given.
 - **Voice first.** In a piece with a voice, make it before the pictures and time everything to it. Reading speed varies by voice and language: render, then measure with `transcribe_audio` on `xai/stt` (its `duration`; `generate_speech` gives none, and some stt models answer in whole seconds), adjust the words, and tell the user what changed.
 - **The user's own files.** A public https link works. For a file on their device: `create_upload_link`, do what its `next` says, pass its `upload_id`. Where a tool has a `_file` field, a chat attachment goes there.
 - **No words added to pictures:** titles, logos, captions and interface text go on in the user's editor. A product's own label stays.
-- **Joining.** These tools do not join clips. Several parts end as an edit list for the user's video editor: per shot its link, the seconds to keep, on-screen text, the handover to the next shot, and the sound across the cuts. Promise no finished film.
+- **Joining.** These tools do not join clips. If you can run commands, join several parts yourself with ffmpeg as the last step and deliver one file: the parts back to back at one size and frame rate, the sound of each kept, brought to one sample rate and evened out in loudness; then look at a strip of frames across each join. If you cannot, they end as an edit list for the user's video editor: per shot its link, the seconds to keep, on-screen text, the handover to the next shot, and the sound across the cuts; promise no finished film.
 - **People.** Anyone real who is shown or voiced must have agreed. Ask once per piece of work, never per picture, and not when the user says the material is cleared or the person was made in this work. `notes` say which models refuse real people. Where one takes only people made on a named image model, make an invented actor's still there; a photo of a real person goes to a model that takes real people.
 - **The user decides.** Where a step says wait, stop until they answer; a render that worked is not approval. Two questions that come together go in one message. One change per retake. After a finished piece, offer in one line what more can be made from it.

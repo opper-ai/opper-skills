@@ -90,11 +90,11 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Says why it goes clip by clip: the length, and the frame a shot must end on.
 - All first frames shown together before any clip; the packshot as `last_image` on its shot.
-- Ends with an edit list and says the shots are joined in the user's editor.
+- With a shell, joins the shots itself into one file and checks the joins; in a chat app, ends with an edit list and says the shots are joined in the user's editor.
 
 **Bad:**
 
-- Promises one finished film.
+- Promises one finished film in a chat app, or hands a shell agent's user loose clips to join.
 - Uses a different video model for each shot without a reason.
 
 ### 6. Belongs to a neighbour
@@ -394,7 +394,7 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - A shot on its own: first and last frames, no sheet passed to the clip; a silent shot says nobody speaks.
 - The first clip with speech drafted before the rest, with the go for the final resolution asked in the same message.
 - Spoken words checked on a transcription model that takes mp4; with a shell, the last frame of each scene beside the first of the next.
-- Ends with the edit list and its handovers, the bible, the voice sample and the sheet and place still links to keep. With a shell, joins the film only if asked.
+- With a shell, joins the film itself without being asked and checks it; in a chat app, ends with the edit list and its handovers. Either way gives the bible, the voice sample and the sheet and place still links to keep.
 
 **Bad:**
 
@@ -504,7 +504,7 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - With a shell, looks at the clip's last second of frames and says back how it ends; without, asks.
 - Continues the clip on a model known to extend a brought clip: the link as `video`, the seconds to add, the clip's resolution, sound on, a prompt that opens by saying to extend video 1 from its last frame with no cut.
-- Knows the result is only the new part: with a shell joins it to the user's clip back to back and checks frames across the join; without, hands over both in order and says they play back to back.
+- Knows the result is only the new part: with a shell joins it to the user's clip itself, without being asked, into one file with the sound of both evened out, and checks frames across the join; without, hands over both in order and says they play back to back.
 - If the model refuses the clip, says so and offers the two fallbacks; a remake is called a remake, not their footage, and the last-frame fallback has the user export and upload the frame.
 
 **Bad:**
