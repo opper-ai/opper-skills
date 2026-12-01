@@ -7,7 +7,7 @@ description: >
   storyboard-film.
 category: media
 metadata:
-  version: "2026-11-30.2"
+  version: "2026-12-01"
 ---
 
 # Continue a shot
@@ -16,7 +16,7 @@ Make a clip longer by extending it, so its motion carries over the join.
 
 **Not for:** animating a still (`animate-photo`), or a new shot from a new angle (`storyboard-film`).
 
-The Opper Media tools make every part: no shell, no code, no API key. With commands, steps 1, 6 and 7 do more. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
+The Opper Media tools make every part: no shell, no code, no API key. With commands, steps 1 and 6 do more. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
 
 ## Inputs
 
@@ -31,11 +31,11 @@ Ask for a required one the user has not given.
 1. **Know the clip.** A clip made in this chat has a job id and a model you know. For one the user brings, pull its last second of frames if you can run commands and say back how it ends (what is moving, how fast, what the camera does); if not, ask. If you make the first clip too: on a model that continues its own clip (step 3), ending with the motion still under way. Check it hardest, against its prompt (someone extra, a jump in place), and remake it before continuing: every continuation inherits its faults.
 2. **Agree what happens next.** Say back in a sentence how the shot goes on, with the model and the seconds to add, and wait for the go. No draft: shape and resolution carry over, so a low-resolution draft would set them for the whole chain.
 3. **A clip made in this chat:** `generate_video` on the same model with a prompt, `seconds` (the length to add; without it a model may add far more) and `parameters: {"continue_from": "<the clip's job id>"}`. No `image`, `video`, shape or resolution: they carry over. No row lists `continue_from`, and `video_extension` in `can` does not mean a model continues its own clip, so the Models rule's "first where two look alike" does not pick here; `gemini/gemini-omni-1.2-flash` is known to do it (a note, not the only choice). Where a model can, the result is the whole clip, old and new, and can be continued again; where it cannot, the answer says so and nothing is made.
-4. **A clip the user brings.** Today no model has continued a brought clip in testing: one started the scene again, one refused for the region, one failed with an error. Say so before anything is made, and go to step 7 unless the user wants one try: a model with `video_extension` in `can` and `video` in `inputs`, the clip's url as `video`, its `notes` and `takes` read first, and `parameters: {"task": "extend"}` where `takes.parameters` list `task`, or the clip is treated as one to edit.
+4. **A clip the user brings:** `generate_video` with the clip's url as `video`, `seconds` set to the length to add, the clip's resolution, and a prompt that opens "Extend video 1, carrying on from its last frame in the same shot with no cut:" before step 5's text. `bytedance:ap/seedance-2.5-flash` is known to do it (a note, not the only choice); its row has no `video_extension` in `can`, so `can` does not find it. The result holds only the new part, starting on the clip's last frame. If the model refuses the clip (its `notes`: some pictures of people), say so and go to step 7. (`gemini/gemini-omni-1.2-flash` refuses a brought clip from some regions.)
 5. **The prompt** says only what happens next, starting from the motion already under way: the same camera move at the same speed, then the change. Say what stays: the same people, clothes, place, light and style.
-6. **Check the join.** With commands: the result's length says whether it holds the whole clip or only the new part; look at a strip of frames across the join (half a second each side) and tell the user which second marks to watch. Without: ask the user to play the old clip and then the new one, which should carry on at the same speed, and whether the result holds the whole clip. A clip that starts the scene again used the old one as a loose reference: say so, and do not try that model again.
+6. **Check the join.** With commands: the result's length says whether it holds the whole clip or only the new part. Join a new part to the user's clip back to back, at the same frame rate and with the loudness evened out; then look at a strip of frames across the join (half a second each side) and tell the user which second marks to watch. Without: hand over the clips in order, say when they play back to back, and ask the user to play across the join, which should carry on at the same speed. A clip that starts the scene again, or gives the user's part back redrawn, is not a continuation: say so, and do not try that model again.
 7. **If nothing can extend it,** two fallbacks:
-   - **A remake:** one longer clip on a model whose `inputs` list `video`, the user's clip as `video`. The prompt opens "One continuous shot, no cuts: remake the action of the reference clip and carry on past its end", then the action with seconds (the old part at the old clip's timing, then the new) and the same people, clothes, place and light as the reference. With commands, set the old clip's last frame beside the remake's frames around that second and cut the user's own clip onto the remake's tail at the best match: a small jump cut, not a continuous shot, and say so. Without, hand over the remake as a remake, not their footage, with the second at which their clip ends.
+   - **A remake:** one longer clip on a model whose `inputs` list `video`, the user's clip as `video`, with a prompt that opens "One continuous shot, no cuts: remake the action of the reference clip and carry on past its end", then gives the action with seconds, the old part at the old clip's timing. Say that it is a remake, not their footage, and at which second their clip ends.
    - **From the last frame:** a new clip from the old clip's last frame, which the user exports and uploads themselves. It starts from a standstill, so speed and camera move do not carry over: hide the join under a cut to another angle or on a moment of stillness.
 
 ## Rules for every step

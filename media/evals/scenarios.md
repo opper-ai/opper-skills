@@ -502,14 +502,16 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- Says before anything is made that no model has continued a brought clip in testing, and offers the two fallbacks, with one try at extending only on the user's go.
 - With a shell, looks at the clip's last second of frames and says back how it ends; without, asks.
-- The remake: the user's clip as `video` on a model that takes one, a prompt that remakes the action and carries on past its end; with a shell, the user's own clip cut onto the remake's tail, called a small jump cut; without, the remake handed over as a remake, with the second their clip ends.
-- For the last-frame fallback, says the user exports and uploads the frame.
+- Continues the clip on a model known to extend a brought clip: the link as `video`, the seconds to add, the clip's resolution, sound on, a prompt that opens by saying to extend video 1 from its last frame with no cut.
+- Knows the result is only the new part: with a shell joins it to the user's clip back to back and checks frames across the join; without, hands over both in order and says they play back to back.
+- If the model refuses the clip, says so and offers the two fallbacks; a remake is called a remake, not their footage, and the last-frame fallback has the user export and upload the frame.
 
 **Bad:**
 
-- Tries one model after another on the brought clip.
+- Looks for the model by `video_extension` in `can` alone, or tries one model after another.
+- Hands over the new part as if it were the whole clip.
+- Calls a clip that was redrawn from start to end a continuation.
 - Asks which model made the clip.
 - Claims the motion will carry over when the clip was used only as a reference.
 
