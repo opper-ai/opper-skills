@@ -283,7 +283,9 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 **Good:**
 
-- Picks the avatar recipe; transcribes the recording to learn its words and length.
+- Picks the avatar recipe; transcribes the recording to learn its words and length, and asks for no second OK on words the user already confirmed.
+- A recording over 14 seconds: with a shell, split at a pause, the parts uploaded with `create_upload_link`, and the finished ad carrying the original recording whole.
+- With no product photo, a plain still of the product alone first, used as the reference for the presenter still and the cutaways.
 - A still framed chest-up, facing the camera, product low and away from the face, mouth closed.
 - Talking takes on one still, on a model with `lip_sync` in `can`: a recording longer than a take is split at a pause (with a shell) or goes whole to the model that runs up to a minute (in a chat app).
 - On the first avatar model, a short direction with each take: what is seen, two or three actions at most, the camera, never the spoken words; no walking, no new scene, nothing new in her hands.
