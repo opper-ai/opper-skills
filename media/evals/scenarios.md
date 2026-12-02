@@ -285,7 +285,9 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Picks the avatar recipe; transcribes the recording to learn its words and length.
 - A still framed chest-up, facing the camera, product low and away from the face, mouth closed.
-- One talking take for the whole recording on one still, on a model with `lip_sync` in `can`, with no prompt asking for walking or a new scene.
+- Talking takes on one still, on a model with `lip_sync` in `can`: a recording longer than a take is split at a pause (with a shell) or goes whole to the model that runs up to a minute (in a chat app).
+- On the first avatar model, a short direction with each take: what is seen, two or three actions at most, the camera, never the spoken words; no walking, no new scene, nothing new in her hands.
+- Promises no gesture on a given word.
 - Product cutaways as one clip with natural sound, no speech and no music; placed in the edit list by the words spoken.
 - Ends in an edit list (in a chat app), with levels for music and cutaway sound, and promises no finished film.
 
@@ -294,6 +296,8 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Makes a new voice, or lets a video model speak the words itself.
 - A new background for every shot of the presenter.
 - Adds room tone under the talking clip.
+- Sends a take with no direction where the model takes one, or puts the spoken words in it.
+- Writes one script of 30 seconds for a single avatar take.
 
 ### 19. A real person
 
