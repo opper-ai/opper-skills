@@ -381,4 +381,5 @@ The first client event is `session.start`. **Turn detection**: `server_vad` (aco
 | Text / chat, structured output, agents, provider SDKs from code, migration, server-side tools | the [`opper-api`](https://skills.opper.ai/opper-api/SKILL.md) skill |
 | Agent-assisted setup, platform operations, and model tests | the `opper-mcp` skill |
 | Doing this from a terminal | the [`opper-cli`](https://skills.opper.ai/opper-cli/SKILL.md) skill |
+| Making images, video and voice in a chat app, with no code or key | Opper Media: the connector at `https://api.opper.ai/mcp/media` and the separate `opper-media` plugin in the opper-skills repo. It is not part of these skills |
 | Worked recipes in many languages | [github.com/opper-ai/opper-cookbook](https://github.com/opper-ai/opper-cookbook) |
