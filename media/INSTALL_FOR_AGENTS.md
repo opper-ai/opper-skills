@@ -11,7 +11,7 @@ Use the server for the host you run in. Signing in happens in the user's browser
 | Claude Code | `https://api.opper.ai/mcp/media` | Install the plugin in step 2: it carries the connection |
 | Claude (web, desktop) | `https://api.opper.ai/mcp/media` | The user adds it under Settings, Connectors, Add custom connector. You cannot do this for them |
 | Cursor | `https://api.opper.ai/mcp/media` | Add the `opper-media` entry from `media/mcp.json` to `.cursor/mcp.json` |
-| ChatGPT and Codex | `https://api.opper.ai/mcp/media-chatgpt` | The package built by `scripts/build-chatgpt-plugin.sh` carries the connection |
+| ChatGPT and Codex | `https://api.opper.ai/mcp/media-chatgpt` | The package built by `scripts/build-chatgpt-plugin.sh` carries the connection and one skill, which reads each recipe from the server |
 
 ## Step 2: install the skills
 

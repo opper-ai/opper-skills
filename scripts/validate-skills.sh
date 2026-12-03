@@ -111,9 +111,12 @@ done
 
 # --- Media skills (media/<name>/SKILL.md): recipes for the Opper Media tools ---
 # They ship as the opper-media plugin and a copy is built into the Opper Media
-# MCP server, so each one stands alone: it tells the assistant to fetch nothing
-# (no version-check block, no skills.opper.ai link) and repeats the same rules
-# as every other media skill. They say nothing about what things cost (the
+# MCP server, so each one stands alone: it sends the assistant nowhere outside
+# the Opper Media tools for instructions (no version-check block, no
+# skills.opper.ai link, no other link) and repeats the same rules as every
+# other media skill. A recipe read through the tools themselves
+# (list_media_models with recipe, which the ChatGPT package's router does) is
+# not outside: it is the server's copy of these same files. They say nothing about what things cost (the
 # user sees that in their Opper account) and name no other product.
 MEDIA_FORBIDDEN='pric|cost|\$|credit|funds|wallet|top up|top-up|billing|purchase|upgrade|cheap|higgsfield|runway'
 
@@ -123,7 +126,11 @@ for skill_file in "$REPO_ROOT"/media/*/SKILL.md; do
   [ -f "$skill_file" ] || continue
   name="$(basename "$(dirname "$skill_file")")"
   if grep -qE 'version-check|skills\.opper\.ai' "$skill_file"; then
-    echo "ERROR: media/$name/SKILL.md must not ask the assistant to fetch anything (version-check block or skills.opper.ai link)"
+    echo "ERROR: media/$name/SKILL.md must not send the assistant outside the Opper Media tools for instructions (version-check block or skills.opper.ai link)"
+    errors=$((errors + 1))
+  fi
+  if grep -qE 'https?://' "$skill_file"; then
+    echo "ERROR: media/$name/SKILL.md must not carry a link: instructions come from the page itself or from the Opper Media tools, never from an address"
     errors=$((errors + 1))
   fi
   if grep -q '—' "$skill_file"; then

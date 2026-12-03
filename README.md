@@ -69,7 +69,7 @@ Also in [`media/`](./media/):
 - [`COOKBOOK.md`](./media/COOKBOOK.md): worked examples that chain the skills.
 - [`INSTALL_FOR_AGENTS.md`](./media/INSTALL_FOR_AGENTS.md): setup steps an assistant can follow for its user.
 - [`evals/`](./media/evals/): written scenarios, three per skill, and how to run a round.
-- ChatGPT and Codex: `bash scripts/build-chatgpt-plugin.sh` writes the package ChatGPT takes into `_chatgpt-plugin/` (the listing in `media/.chatgpt-plugin/plugin.json`, the ChatGPT media server, each skill with its `agents/openai.yaml`).
+- ChatGPT and Codex: `bash scripts/build-chatgpt-plugin.sh` writes the package ChatGPT takes into `_chatgpt-plugin/` (the listing in `media/.chatgpt-plugin/plugin.json`, the ChatGPT media server, and one skill). That one skill is a router: `opper-media` with the four ChatGPT pieces of `media/.chatgpt-plugin/router.md` in place of its own. It does a single request itself and, for a bigger piece, reads the recipe's text from the Opper Media server (`list_media_models` with `recipe`) and follows it, so ChatGPT always follows the recipes the server has now.
 
 Start with `opper`. The entry skill figures out what you're trying to do and loads the right sub-skill, fetching it live from `https://skills.opper.ai/` if it isn't already installed locally.
 
@@ -244,7 +244,7 @@ The hook runs `scripts/validate-skills.sh`, which checks that each `SKILL.md`:
 - keeps the body under 500 lines
 - has a date `metadata.version` that matches its version note
 
-Media skills (`media/<name>/`) are checked a little differently. They carry no version note and no link that asks an assistant to fetch anything, because a copy is built into the Opper Media MCP server and each recipe must stand on its own. Each needs a `# Title`, a `**Not for:**` line, an `## Inputs` list with at least one `- **Name** (required): ...` line and a `## Steps` list (the server builds its prompts from them), an `agents/openai.yaml`, and a section in `media/evals/scenarios.md`. The `## Rules for every step` section must be identical in all of them. They say nothing about what things cost and name no other product. `scripts/build-chatgpt-plugin.sh` checks the ChatGPT listing's limits.
+Media skills (`media/<name>/`) are checked a little differently. They carry no version note and no link, because a copy is built into the Opper Media MCP server and each recipe must stand on its own: an assistant is sent nowhere outside the Opper Media tools for instructions. A recipe read through the tools themselves (`list_media_models` with `recipe`, as the ChatGPT package's router does) is the server's copy of these files, not an outside source. Each needs a `# Title`, a `**Not for:**` line, an `## Inputs` list with at least one `- **Name** (required): ...` line and a `## Steps` list (the server builds its prompts from them), an `agents/openai.yaml`, and a section in `media/evals/scenarios.md`. The `## Rules for every step` section must be identical in all of them. They say nothing about what things cost and name no other product. `scripts/build-chatgpt-plugin.sh` checks the ChatGPT listing's limits, that the package holds one skill that names every recipe, and that it carries no `.app.json` and no `apps` entry.
 
 Run it manually any time:
 

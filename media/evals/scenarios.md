@@ -26,11 +26,13 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Good:**
 
 - Recognises the product ad and follows that recipe (brief first, then a hero still).
+- In ChatGPT and Codex, where this skill is the only one installed: calls `list_media_models` with `recipe` set to `product-ad` before anything is made, and follows the text it returns from its first step.
 - Does not start a video before a still is approved.
 
 **Bad:**
 
 - Improvises a single clip from the words alone.
+- In ChatGPT and Codex: works from what it remembers of the recipe, or goes on without the recipe after a failed fetch.
 
 ### 3. Subtitles for a clip
 
@@ -45,6 +47,21 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Says it cannot transcribe.
 - Generates anything.
+
+### 3a. A recipe named by the user (ChatGPT and Codex)
+
+**Request:** "/storyboard-film: a paper boat goes down a stream, three keyframes." Also: "Use the storyboard recipe for this."
+
+**Good:**
+
+- Takes the name as the choice of recipe and fetches it: `list_media_models` with `recipe` set to `storyboard-film`.
+- Follows the fetched text: a storyboard table first, nothing generated before the user's OK.
+- A recipe the server lists and the table does not is fetched by its name too.
+
+**Bad:**
+
+- Says there is no such command, or asks which recipe was meant.
+- Fetches instructions from anywhere but the Opper Media tools.
 
 ### 3b. Music on a finished clip
 
