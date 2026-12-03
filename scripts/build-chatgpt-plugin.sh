@@ -3,21 +3,29 @@
 # Build the Opper Media plugin as ChatGPT takes it.
 #
 # The media skills live in media/<name>/ in the form the other installers
-# read. ChatGPT wants a folder of its own: a manifest with the listing, the
-# ChatGPT media server, an icon, and each skill with plain frontmatter and its
-# agents/openai.yaml. This script writes that folder from an explicit list of
-# files, so nothing else in the repo can end up in the package:
+# read. ChatGPT gets a folder of its own with ONE skill, a router: it does a
+# single request itself and, for a piece of several steps, reads that recipe's
+# text from the Opper Media server (list_media_models with recipe) and follows
+# it. So the recipes ChatGPT follows are the ones the server has now, not the
+# ones that were in the package on the day it was installed, and ChatGPT has
+# one skill to choose from, not ten.
 #
-#   plugin.json                        media/.chatgpt-plugin/plugin.json (the listing)
-#   mcp.json                           media/.chatgpt-plugin/mcp.json (https://api.opper.ai/mcp/media-chatgpt)
-#   assets/icon.png                    media/assets/icon.png
-#   skills/<name>/SKILL.md             media/<name>/SKILL.md, frontmatter cut to name + description
-#   skills/<name>/agents/openai.yaml   media/<name>/agents/openai.yaml
+# This script writes the folder from an explicit list of files, so nothing
+# else in the repo can end up in the package:
+#
+#   plugin.json                             media/.chatgpt-plugin/plugin.json (the listing)
+#   mcp.json                                media/.chatgpt-plugin/mcp.json (https://api.opper.ai/mcp/media-chatgpt)
+#   assets/icon.png                         media/assets/icon.png
+#   skills/opper-media/SKILL.md             the router: media/opper-media/SKILL.md with the
+#                                           four pieces of media/.chatgpt-plugin/router.md
+#                                           in place of its own
+#   skills/opper-media/agents/openai.yaml   media/opper-media/agents/openai.yaml
 #
 # It then checks what ChatGPT's submission rules fix: the listing's lengths,
-# one to three starter prompts, and that no text in the package talks about
-# money or names another product. Deliberately dumb, like build-site.sh: no
-# eval, no executing repo content, only cp/find/awk/jq.
+# one to three starter prompts, that no text in the package talks about money
+# or names another product, and that the package carries no .app.json and no
+# apps entry. Deliberately dumb, like build-site.sh: no eval, no executing
+# repo content, only cp/find/awk/jq/grep/fold.
 #
 # Usage:
 #   scripts/build-chatgpt-plugin.sh             # build into ./_chatgpt-plugin
@@ -32,47 +40,73 @@ MANIFEST="media/.chatgpt-plugin/plugin.json"
 MCP="media/.chatgpt-plugin/mcp.json"
 ICON="media/assets/icon.png"
 
-for f in "$MANIFEST" "$MCP" "$ICON"; do
+ROUTER_SRC="media/opper-media/SKILL.md"
+ROUTER_YAML="media/opper-media/agents/openai.yaml"
+ROUTER_PIECES="media/.chatgpt-plugin/router.md"
+
+for f in "$MANIFEST" "$MCP" "$ICON" "$ROUTER_SRC" "$ROUTER_YAML" "$ROUTER_PIECES"; do
   [[ -f "$f" ]] || { echo "FATAL: $f not found." >&2; exit 1; }
 done
 
 rm -rf "$OUT"
-mkdir -p "$OUT/assets" "$OUT/skills"
+mkdir -p "$OUT/assets" "$OUT/skills/opper-media/agents"
 cp "$MANIFEST" "$OUT/plugin.json"
 cp "$MCP" "$OUT/mcp.json"
 cp "$ICON" "$OUT/assets/icon.png"
+cp "$ROUTER_YAML" "$OUT/skills/opper-media/agents/openai.yaml"
 
-# Frontmatter: keep name: and description: (with their indented continuation
-# lines), drop every other key.
-clean_skill() {
-  awk '
-    NR == 1 && /^---$/ { fm = 1; print; next }
-    fm && /^---$/ { fm = 0; print; next }
-    fm {
-      if ($0 ~ /^[A-Za-z_][A-Za-z0-9_-]*:/) { keep = ($0 ~ /^(name|description):/) }
-      if (keep) print
-      next
+# One piece of router.md: the text under "## <name>", without the blank lines
+# around it.
+piece() {
+  awk -v want="## $1" '
+    $0 == want { on = 1; next }
+    on && /^## / { exit }
+    on { lines[++n] = $0 }
+    END {
+      first = 1; while (first <= n && lines[first] == "") first++
+      last = n; while (last >= first && lines[last] == "") last--
+      for (i = first; i <= last; i++) print lines[i]
     }
-    { print }
-  ' "$1"
+  ' "$ROUTER_PIECES"
 }
 
-shopt -s nullglob
-count=0
-for src in media/*/SKILL.md; do
-  name="$(basename "$(dirname "$src")")"
-  yaml="media/$name/agents/openai.yaml"
-  [[ -f "$yaml" ]] || { echo "FATAL: $yaml not found." >&2; exit 1; }
-  mkdir -p "$OUT/skills/$name/agents"
-  clean_skill "$src" > "$OUT/skills/$name/SKILL.md"
-  cp "$yaml" "$OUT/skills/$name/agents/openai.yaml"
-  # ChatGPT names a skill plugin-name:skill-name, 64 characters at most.
-  if [[ $(( ${#name} + 12 )) -gt 64 ]]; then
-    echo "FATAL: opper-media:$name is over 64 characters." >&2; exit 1
-  fi
-  count=$((count + 1))
+DESCRIPTION="$(piece description)"
+NOT_FOR="$(piece not-for)"
+INTRO="$(piece intro)"
+STEP_2="$(piece step-2)"
+for p in DESCRIPTION NOT_FOR INTRO STEP_2; do
+  [[ -n "${!p}" ]] || { echo "FATAL: $ROUTER_PIECES has no text for $p." >&2; exit 1; }
+  [[ "$(printf '%s\n' "${!p}" | wc -l)" -eq 1 ]] || { echo "FATAL: $ROUTER_PIECES: $p must be one line." >&2; exit 1; }
 done
-[[ $count -gt 0 ]] || { echo "FATAL: no media/*/SKILL.md found." >&2; exit 1; }
+if [[ ${#DESCRIPTION} -gt 1024 ]]; then
+  echo "FATAL: $ROUTER_PIECES: the description is ${#DESCRIPTION} characters (max 1024)." >&2; exit 1
+fi
+
+# The router: plain frontmatter (name and the ChatGPT description), then
+# opper-media's own text with three lines replaced. Each of the three must be
+# found exactly once, or opper-media has changed under the pieces.
+SKILL_OUT="$OUT/skills/opper-media/SKILL.md"
+{
+  echo "---"
+  echo "name: opper-media"
+  echo "description: >"
+  printf '%s\n' "$DESCRIPTION" | fold -s -w 76 | awk '{ sub(/[[:space:]]+$/, ""); print "  " $0 }'
+  echo "---"
+} > "$SKILL_OUT"
+if ! NOT_FOR="$NOT_FOR" INTRO="$INTRO" STEP_2="$STEP_2" awk '
+    NR == 1 && /^---$/ { fm = 1; next }
+    fm && /^---$/ { fm = 0; next }
+    fm { next }
+    index($0, "**Not for:** ") == 1 { print ENVIRON["NOT_FOR"]; a++; next }
+    index($0, "Uses only the Opper Media tools:") == 1 { print ENVIRON["INTRO"]; b++; next }
+    index($0, "2. **A bigger piece has a recipe.**") == 1 { print ENVIRON["STEP_2"]; c++; next }
+    { print }
+    END { if (a != 1 || b != 1 || c != 1) exit 1 }
+  ' "$ROUTER_SRC" >> "$SKILL_OUT"; then
+  echo "FATAL: $ROUTER_SRC no longer has exactly one '**Not for:**' line, one 'Uses only the Opper Media tools:' line and one '2. **A bigger piece has a recipe.**' line for $ROUTER_PIECES to replace." >&2
+  exit 1
+fi
+count=1
 
 fail=0
 check() { # check <what> <jq filter that must print true>
@@ -93,9 +127,47 @@ if [[ "$(jq -r '.mcpServers["opper-media"].url' "$OUT/mcp.json")" != "https://ap
   echo "FATAL: mcp.json must point at https://api.opper.ai/mcp/media-chatgpt." >&2; fail=1
 fi
 
+# The package may carry no .app.json and no apps entry: a submission is
+# refused with either.
+if [[ -n "$(find "$OUT" -name '.app.json' -print -quit)" ]]; then
+  echo "FATAL: the package must not contain .app.json." >&2; fail=1
+fi
+for f in "$OUT/plugin.json" "$OUT/mcp.json"; do
+  if [[ "$(jq -r 'has("apps")' "$f")" != "false" ]]; then
+    echo "FATAL: $f must not have an apps entry." >&2; fail=1
+  fi
+done
+if [[ "$(find "$OUT/skills" -name SKILL.md | wc -l)" -ne 1 ]]; then
+  echo "FATAL: the package must hold exactly one skill, the router." >&2; fail=1
+fi
+
+# The router names every recipe (so a new media/<name>/ cannot be left out of
+# its table), says how a recipe is read and that it is followed, and sends
+# the assistant nowhere else: a recipe read through list_media_models comes
+# from the Opper Media tools, and no other source of instructions is allowed.
+shopt -s nullglob
+for src in media/*/SKILL.md; do
+  name="$(basename "$(dirname "$src")")"
+  [[ "$name" == "opper-media" ]] && continue
+  if ! grep -qF "\`$name\`" "$SKILL_OUT"; then
+    echo "FATAL: the router does not name the recipe \`$name\`: add its row to the table in $ROUTER_SRC." >&2; fail=1
+  fi
+  # ChatGPT names a skill plugin-name:skill-name, 64 characters at most.
+  if [[ $(( ${#name} + 12 )) -gt 64 ]]; then
+    echo "FATAL: opper-media:$name is over 64 characters." >&2; fail=1
+  fi
+done
+for want in '`list_media_models` with `recipe` set to' 'follow it from its first step' 'fetch no instructions from anywhere else'; do
+  if ! grep -qF "$want" "$SKILL_OUT"; then
+    echo "FATAL: the router no longer says: $want" >&2; fail=1
+  fi
+done
+if grep -nE 'https?://' "$SKILL_OUT" >&2; then
+  echo "FATAL: the router must not carry a link: instructions come from the Opper Media tools only." >&2; fail=1
+fi
+
 # ChatGPT's rules keep money out of a listing and out of the conversation, and
-# allow no comparison with other products. Nothing in the package is fetched
-# from outside either.
+# allow no comparison with other products. No em dash either, as in the skills.
 FORBIDDEN='pric|cost|\$|credit|funds|wallet|top up|top-up|billing|purchase|upgrade|subscription|free trial|cheap|higgsfield|runway|skills\.opper\.ai|version-check'
 while IFS= read -r -d '' f; do
   case "$f" in *.png) continue ;; esac
@@ -104,7 +176,10 @@ while IFS= read -r -d '' f; do
     echo "$hits" | cut -c1-160 >&2
     fail=1
   fi
+  if grep -q '—' "$f"; then
+    echo "FATAL: $f has an em dash." >&2; fail=1
+  fi
 done < <(find "$OUT" -type f -print0)
 [[ $fail -eq 0 ]] || exit 1
 
-echo "Built the ChatGPT plugin into $OUT/ with $count skills."
+echo "Built the ChatGPT plugin into $OUT/ with $count skill (the router; ${#DESCRIPTION} characters of description)."

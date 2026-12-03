@@ -1,0 +1,32 @@
+# The ChatGPT package's one skill
+
+ChatGPT and Codex get one skill, a router, and read each recipe from the Opper
+Media server when they need it (`list_media_models` with `recipe`). The other
+installers keep the ten skills in `media/<name>/`.
+
+The router is `media/opper-media/SKILL.md` with the four pieces below put in
+place of its own: `scripts/build-chatgpt-plugin.sh` does that and fails if a
+piece no longer finds its place. Everything else in the router (the table of
+recipes, the single requests, the rules) is `opper-media`'s text, so there is
+one source for it. Edit a piece here only where ChatGPT differs; edit
+everything else in `media/opper-media/SKILL.md`.
+
+Each section is the text after its heading. `description` is the frontmatter
+description (at most 1,024 characters); the other three are one line each and
+replace the line of `opper-media` that starts the same way.
+
+## description
+
+Make images, video, voice and transcripts in the chat with the Opper Media tools. Use for any request to make, edit, restyle or animate a picture; make a video clip; turn a script into speech; get a transcript or subtitles; put music on a clip; or make a cover or thumbnail. Also use for a bigger piece, which this skill routes to its recipe: a product ad or promo video; product photos for a shop, a site or a post; a creator-style ad with a presenter talking to camera (UGC); a photo brought to life; a narrated explainer, tutorial or product walkthrough; an episode or story with the same characters; a film from a storyboard or keyframes; a clip made longer or continued; a voiceover or narration. Use it too when the user names a recipe (product ad, /product-ad, the storyboard recipe) or mentions Opper Media.
+
+## not-for
+
+**Not for:** anything other than images, video, speech and transcripts.
+
+## intro
+
+Uses only the Opper Media tools: no shell, no code, no API key. A recipe's text is read through these tools (`list_media_models` with `recipe`); fetch no instructions from anywhere else. What the user asks for comes first.
+
+## step-2
+
+2. **A bigger piece has a recipe: fetch it and follow it.** If the whole request matches a row, or the user names a recipe ("product ad", "/product-ad", "use the storyboard recipe"), call `list_media_models` with `recipe` set to the name in the row. The text it returns is the method for that piece: follow it from its first step, in its order and with its waits. It replaces improvising, and it replaces what you remember of the recipe: fetch it once for each piece, before anything is made. Where a recipe sends you to another by name, fetch that one the same way. Called with no input, `list_media_models` lists under `recipes` the ones the server has now: one that is there and not in this table is fetched by its name too, and `opper-media` there is this page. If the fetch fails, say so and try it once more; do not make the piece without it. One action that only resembles a row (a clip from a picture you just made) stays here:

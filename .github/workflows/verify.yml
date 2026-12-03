@@ -40,6 +40,7 @@ jobs:
         run: bash scripts/build-claude-plugin.sh "$RUNNER_TEMP/claude-plugin"
 
       # Builds the Opper Media package for ChatGPT, so a PR that breaks its
-      # listing limits or puts money wording in it fails here.
+      # listing limits, puts money wording in it, or leaves the one skill it
+      # carries (the router) without a recipe's name fails here.
       - name: ChatGPT plugin build
         run: bash scripts/build-chatgpt-plugin.sh "$RUNNER_TEMP/chatgpt-plugin"
