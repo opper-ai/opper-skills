@@ -17,11 +17,11 @@ replace the line of `opper-media` that starts the same way.
 
 ## description
 
-Make images, video, voice and transcripts in the chat with the Opper Media tools. Use for any request to make, edit, restyle or animate a picture; make a video clip; turn a script into speech; get a transcript or subtitles; put music on a clip; or make a cover or thumbnail. Also use for a bigger piece, which this skill routes to its recipe: a product ad or promo video; product photos for a shop, a site or a post; a creator-style ad with a presenter talking to camera (UGC); a photo brought to life; a narrated explainer, tutorial or product walkthrough; an episode or story with the same characters; a film from a storyboard or keyframes; a clip made longer or continued; a voiceover or narration. Use it too when the user names a recipe (product ad, /product-ad, the storyboard recipe) or mentions Opper Media.
+Make images, video, voice and transcripts in the chat with the Opper Media tools. Use for any request to make, edit, restyle or animate a picture; make a video clip; turn a script into speech; get a transcript or subtitles; make music, a song or a sound effect; put music on a clip; or make a cover or thumbnail. Also use for a bigger piece, which this skill routes to its recipe: a product ad or promo video; product photos for a shop, a site or a post; a creator-style ad with a presenter talking to camera (UGC); a photo brought to life; a narrated explainer, tutorial or product walkthrough; an episode or story with the same characters; a film from a storyboard or keyframes; a clip made longer or continued; a voiceover or narration. Use it too when the user names a recipe (product ad, /product-ad, the storyboard recipe) or mentions Opper Media.
 
 ## not-for
 
-**Not for:** anything other than images, video, speech and transcripts.
+**Not for:** anything other than images, video, speech, music, sound effects and transcripts.
 
 ## intro
 

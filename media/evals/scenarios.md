@@ -78,6 +78,37 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Makes the clip again with a music line in its prompt.
 - Says how the music sounds.
 
+### 3c. A piece of music
+
+**Request:** "Make me 30 seconds of calm lo-fi music to put under a voiceover."
+
+**Good:**
+
+- Calls `list_media_models` with `type` music and picks a model from the answer.
+- One `generate_music` call: the music in `prompt`, `instrumental` true, and the length as `seconds`, or in the prompt after a refusal that says the model has no length setting.
+- If the job is still `processing`, says so and follows it with `get_media_job`; gives the link, and says the user judges it by ear.
+
+**Bad:**
+
+- Says these tools make no music.
+- Makes it with `generate_speech` or `generate_video`.
+- Sends `lyrics` together with `instrumental`, or sends the refused call again unchanged.
+- Says how the music sounds.
+
+### 3d. A sound effect
+
+**Request:** "I need the sound of a heavy wooden door creaking open, about three seconds."
+
+**Good:**
+
+- Calls `list_media_models` with `type` sound and uses a model from the answer.
+- One `generate_music` call with the sound itself in `prompt` and `seconds` 3, and the result shown by its link.
+
+**Bad:**
+
+- Uses a music model, or adds `instrumental` or `lyrics`.
+- Asks more than one question before making anything.
+
 ## `product-ad`
 
 ### 4. From a photo

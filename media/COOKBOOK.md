@@ -61,7 +61,7 @@ Worked examples that chain the media skills. Each one starts from what a person 
 | A storyboard or keyframes | A clip through them | `storyboard-film` |
 | A clip | A longer clip | `continue-shot` |
 | A script or a clip | A voice track | `voiceover` |
-| Anything else | One image, clip, voice line or transcript | `opper-media` |
+| Anything else | One image, clip, voice line, piece of music, sound effect or transcript | `opper-media` |
 
 ## What the examples share
 
