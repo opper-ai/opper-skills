@@ -15,16 +15,21 @@
 # a skill that reads a credential from the user's machine and any file named
 # AGENTS.md or CLAUDE.md (in any case), and warn about text that downloads and
 # runs code. So the copy, and only the copy:
-#   - writes YOUR_OPPER_API_KEY where the skills read $OPPER_API_KEY,
-#     os.environ["OPPER_API_KEY"] or process.env.OPPER_API_KEY (the directory's
-#     own advice for documentation), with a note under each skill's title;
+#   - writes YOUR_OPPER_API_KEY / YOUR_OPPER_WEBHOOK_SECRET where the skills
+#     read them from the environment ($OPPER_API_KEY, os.environ[...],
+#     process.env...), the directory's own advice for documentation, with a
+#     note under each affected skill's title;
 #   - ships references/agents.md as references/agent-frameworks.md;
 #   - drops the router's live fetch of its sub-skills (they ship in this
-#     plugin) and its `npx skills add` line.
+#     plugin), its `npx skills add` line, the URL columns of its sub-skill
+#     index and its pointer to a guide this plugin doesn't ship.
+#
+# plugin.json has no version, on purpose: with one, Claude Code keeps users on
+# their cached copy until the string changes; without, every new commit of the
+# branch reaches them. The directory only warns about it.
 #
 # What goes in:
-#   .claude-plugin/plugin.json  this repo's, with skills under ./skills/, the icon
-#                               and a version (the newest skill's date)
+#   .claude-plugin/plugin.json  this repo's, with skills under ./skills/ and the icon
 #   .claude-plugin/icon.png     assets/opper-icon.png
 #   skills/<name>/SKILL.md      each skill plugin.json lists, frontmatter cut to
 #                               name + description, version-check block removed
@@ -98,7 +103,9 @@ done
 
 # Credential reads become the placeholder, the router stops fetching its
 # sub-skills and installing the repo, and links follow the rename above.
-# Literal replacements (index, not regex), so the same in every awk.
+# Literal replacements (index, not regex), so the same in every awk. A block
+# the build drops must end in a closing fence, and an index row must have four
+# cells; otherwise this fails rather than drop the rest of the file.
 directory_safe() {
   awk '
     function swap(s, from, to,    out, i) {
@@ -117,6 +124,14 @@ directory_safe() {
       if ($0 ~ /^```/ && ++fences == 2) { skip_block = 0; drop_blank = 1 }
       next
     }
+    /^\| Skill \| Primary URL \| Fallback/ { print "| Skill | When to load |"; index_table = 1; next }
+    index_table && /^\|---/ { print "|---|---|"; next }
+    index_table && /^\|/ {
+      if (split($0, cell, "[|]") != 6) { bad_row = FNR; exit 1 }
+      print "|" cell[2] "|" cell[5] "|"; next
+    }
+    { index_table = 0 }
+    /^\|.*skills[.]opper[.]ai\/guides\// { next }
     drop_blank && $0 == "" { drop_blank = 0; next }
     {
       drop_blank = 0
@@ -127,16 +142,25 @@ directory_safe() {
       s = swap(s, "process.env.OPPER_API_KEY", "\"YOUR_OPPER_API_KEY\"")
       s = swap(s, "${OPPER_API_KEY}", "YOUR_OPPER_API_KEY")
       s = swap(s, "$OPPER_API_KEY", "YOUR_OPPER_API_KEY")
+      s = swap(s, "os.environ[\"OPPER_WEBHOOK_SECRET\"]", "\"YOUR_OPPER_WEBHOOK_SECRET\"")
+      s = swap(s, "process.env.OPPER_WEBHOOK_SECRET!", "\"YOUR_OPPER_WEBHOOK_SECRET\"")
+      s = swap(s, "process.env.OPPER_WEBHOOK_SECRET", "\"YOUR_OPPER_WEBHOOK_SECRET\"")
       s = swap(s, "Fetch the chosen sub-skill verbatim and follow it.", "Load the chosen sub-skill and follow it; the sub-skills ship in this plugin.")
       s = swap(s, "references/agents.md", "references/agent-frameworks.md")
-      s = swap(s, "[agents.md](agents.md)", "[agent-frameworks.md](agent-frameworks.md)")
+      s = swap(s, "[agents.md]", "[agent-frameworks.md]")
+      s = swap(s, "](agents.md", "](agent-frameworks.md")
+      s = swap(s, "](./agents.md", "](./agent-frameworks.md")
       print s
+    }
+    END {
+      if (bad_row) { print "line " bad_row ": a sub-skill index row without four cells" > "/dev/stderr"; exit 1 }
+      if (skip_block) { print "a block the build drops has no closing fence" > "/dev/stderr"; exit 1 }
     }
   ' "$1"
 }
 
-# Under the title of each skill whose files use the placeholder.
-KEY_NOTE='> `YOUR_OPPER_API_KEY` in these examples stands for the user'"'"'s Opper API key. In application code, load the key from the app'"'"'s configuration or secret store; never write it into source code.'
+# Under the title of each skill whose files use a placeholder.
+KEY_NOTE='> Values such as `YOUR_OPPER_API_KEY` in these examples stand for the user'"'"'s own Opper credentials. In application code, load them from the app'"'"'s configuration or secret store; never write them into source code.'
 add_key_note() {
   awk -v note="$KEY_NOTE" '
     NR == 1 && /^---$/ { fm = 1; print; next }
@@ -147,37 +171,20 @@ add_key_note() {
 }
 
 while IFS= read -r -d '' f; do
-  directory_safe "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  directory_safe "$f" > "$f.tmp" || { echo "FATAL: $f: the rewrite above failed." >&2; exit 1; }
+  mv "$f.tmp" "$f"
 done < <(find "$OUT/skills" -type f -name '*.md' -print0)
 
 for f in "$OUT"/skills/*/SKILL.md; do
-  if grep -rq 'YOUR_OPPER_API_KEY' "$(dirname "$f")"; then
+  if grep -rq 'YOUR_OPPER_' "$(dirname "$f")"; then
     add_key_note "$f" > "$f.tmp" && mv "$f.tmp" "$f"
   fi
 done
 
-# Version: the newest bundled skill's metadata.version (a date), as semver, so
-# it moves whenever a skill does. Same parsing as scripts/skill-version.sh,
-# inlined so this script runs nothing else from the repo.
-VERSION="$(
-  for dir in "${SKILLS[@]}"; do
-    awk '
-      NR == 1 && /^---$/ { fm = 1; next }
-      fm && /^---$/ { exit }
-      fm && /^metadata:[[:space:]]*$/ { in_meta = 1; next }
-      fm && in_meta && !/^  / { in_meta = 0 }
-      fm && in_meta && /^  version:/ {
-        sub(/^  version:[[:space:]]*/, ""); gsub(/["\047]/, ""); print; exit
-      }
-    ' "$dir/SKILL.md"
-  done | sort | tail -n 1 | awk -F- 'NF == 3 { printf "%d.%d.%d", $1, $2, $3 }'
-)"
-[[ -n "$VERSION" ]] || { echo "FATAL: no skill has a YYYY-MM-DD metadata.version." >&2; exit 1; }
-
-jq --arg version "$VERSION" '
+jq '
   .skills = [.skills[] | "./skills/" + (sub("^\\./"; "") | split("/") | last)]
-  | .version = $version
   | .icon = "./.claude-plugin/icon.png"
+  | del(.version)
 ' "$MANIFEST" > "$OUT/.claude-plugin/plugin.json"
 cp .mcp.json "$OUT/.mcp.json"
 cp LICENSE "$OUT/LICENSE"
@@ -238,15 +245,21 @@ while IFS= read -r -d '' f; do
     agents.md|claude.md|claude.local.md)
       echo "FATAL: $f has a name the directory refuses." >&2; fail=1 ;;
   esac
-  # Every OPPER_API_KEY left must be the placeholder or the name in backticks.
-  if awk '{ gsub(/YOUR_OPPER_API_KEY|`OPPER_API_KEY`/, "") } /OPPER_API_KEY/ { found = 1 } END { exit !found }' "$f"; then
-    echo "FATAL: $f still reads OPPER_API_KEY:" >&2
-    grep -n 'OPPER_API_KEY' "$f" | grep -v 'YOUR_OPPER_API_KEY' >&2; fail=1
+  # No environment reads of any kind, and no $NAME ending in KEY, SECRET or
+  # TOKEN. Placeholders and a bare `NAME` in backticks are fine.
+  reads="$(awk '
+    { line = $0; gsub(/YOUR_[A-Z0-9_]+|`[A-Z0-9_]+`/, "", line) }
+    line ~ /os[.]environ|getenv[(]|process[.]env|Deno[.]env|env::var/ ||
+    line ~ /[$][{]?[A-Z0-9_]*(KEY|SECRET|TOKEN)/ { print "  " FNR ": " $0 }
+  ' "$f")"
+  if [[ -n "$reads" ]]; then
+    echo "FATAL: $f still reads a credential from the environment:" >&2
+    echo "$reads" >&2; fail=1
   fi
-  if grep -nE 'curl[^`]*(skills\.opper\.ai|raw\.githubusercontent\.com/opper-ai)|npx skills add' "$f" >&2; then
-    echo "FATAL: $f still fetches skills or installs the repo (lines above)." >&2; fail=1
+  if grep -nE 'curl[^`]*skills\.opper\.ai|raw\.githubusercontent\.com/opper-ai/opper-skills|skills\.opper\.ai/guides/|npx skills add' "$f" >&2; then
+    echo "FATAL: $f still fetches skills, points at an unshipped guide or installs the repo (lines above)." >&2; fail=1
   fi
-  if grep -nE 'references/agents\.md|\]\(agents\.md\)' "$f" >&2; then
+  if grep -nE 'references/agents\.md|\]\((\./)?agents\.md|\[agents\.md\]' "$f" >&2; then
     echo "FATAL: $f links to agents.md, which ships as agent-frameworks.md (lines above)." >&2; fail=1
   fi
 done < <(find "$OUT" -type f -name '*.md' -print0)
