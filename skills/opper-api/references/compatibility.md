@@ -40,13 +40,13 @@ A single base URL works for both OpenAI and Anthropic SDKs.
 ```bash
 # OpenAI Chat Completions
 curl -s https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "openai/gpt-4o", "messages":[{"role":"user","content":"Hello"}]}'
 
 # Anthropic Messages
 curl -s https://api.opper.ai/v3/compat/v1/messages \
-  -H "Authorization: Bearer $OPPER_API_KEY" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "anthropic/claude-sonnet-4.6", "max_tokens": 1024,
        "messages":[{"role":"user","content":"Hello"}]}'
@@ -82,7 +82,7 @@ For work nobody waits on (evals, backfills, classification), use `POST /v3/batch
 
 ```bash
 curl -s https://api.opper.ai/v3/batches \
-  -H "Authorization: Bearer $OPPER_API_KEY" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"endpoint": "/v1/chat/completions", "model": "openai/gpt-5.4-mini",
        "completion_window": "24h", "metadata": {"job": "nightly-eval"},

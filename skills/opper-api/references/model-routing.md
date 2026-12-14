@@ -39,7 +39,7 @@ bare name.
 ```bash
 # Pooled — Opper routes it
 curl -s https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model":"gpt-oss-120b","messages":[{"role":"user","content":"hi"}]}'
 ```
 
@@ -103,7 +103,7 @@ their explicit id; they just never answer to the bare name.
 
 ```bash
 curl -s https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model":"groq/gpt-oss-120b","messages":[{"role":"user","content":"hi"}]}'
 ```
 
@@ -136,11 +136,11 @@ instead of failing on them. Don't propose a new alias to a user who has none.
 ```bash
 # List your aliases
 curl -s https://api.opper.ai/v2/models/aliases \
-  -H "Authorization: Bearer $OPPER_API_KEY"
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY"
 
 # Create one
 curl -s -X POST https://api.opper.ai/v2/models/aliases \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{
         "name": "my-flash",
         "fallback_models": [
@@ -313,11 +313,11 @@ Read the **trace** instead. `span.meta.model` carries the resolved
 ```bash
 TID=$(uuidgen)
 curl -s -o /dev/null https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -H "X-Opper-Trace-Id: $TID" \
   -d '{"model":"gpt-oss-120b","messages":[{"role":"user","content":"hi"}],"max_tokens":1}'
 
-curl -s -H "Authorization: Bearer $OPPER_API_KEY" "https://api.opper.ai/v3/traces/$TID" \
+curl -s -H "Authorization: Bearer YOUR_OPPER_API_KEY" "https://api.opper.ai/v3/traces/$TID" \
   | python3 -c 'import sys,json; print(json.load(sys.stdin)["data"]["spans"][0]["meta"]["model"])'
 # -> fireworks/accounts/fireworks/models/gpt-oss-120b
 ```

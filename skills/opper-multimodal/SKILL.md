@@ -21,7 +21,9 @@ description: >
 
 # Opper Multimodal & Realtime
 
-Everything **beyond text**: generate and edit media, run OCR, store and reuse files, send images and PDFs to a model, and run two-way voice over a WebSocket. Same gateway, same `Authorization: Bearer $OPPER_API_KEY`, same Control Plane governance and tracing as the text endpoints — just different surfaces.
+> `YOUR_OPPER_API_KEY` in these examples stands for the user's Opper API key. In application code, load the key from the app's configuration or secret store; never write it into source code.
+
+Everything **beyond text**: generate and edit media, run OCR, store and reuse files, send images and PDFs to a model, and run two-way voice over a WebSocket. Same gateway, same `Authorization: Bearer YOUR_OPPER_API_KEY`, same Control Plane governance and tracing as the text endpoints — just different surfaces.
 
 For text generation, chat, structured output, migration from another gateway, and **server-side tools** (`opper:web_search` and friends), use the [`opper-api`](https://skills.opper.ai/opper-api/SKILL.md) skill — those ride the compat chat endpoints and stay there.
 
@@ -69,7 +71,7 @@ A shared contract across `/v3/images`, `/v3/audio/*`, `/v3/videos`, `/v3/ocr`:
 ```bash
 # Generate (synchronous)
 curl -s -X POST https://api.opper.ai/v3/images \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "openai/gpt-image-2.5-sunburst", "prompt": "a hot air balloon over green hills", "size": "1024x1024"}'
 # → { "data": [{ "url" | "b64_json", "file_id": "file_..." }], "usage": {...} }
 ```
@@ -85,13 +87,13 @@ curl -s -X POST https://api.opper.ai/v3/images \
 ```bash
 # Text-to-speech
 curl -s -X POST https://api.opper.ai/v3/audio/speech \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "openai/tts-1", "input": "Hello from Opper", "voice": "alloy", "format": "mp3"}'
 # → { "audio": { "b64_json": "...", "mime_type": "audio/mpeg", "file_id"?: "file_..." }, "usage": { "cost": ..., "characters": ... } }
 
 # Speech-to-text — audio as file_id, URL, or data-URI
 curl -s -X POST https://api.opper.ai/v3/audio/transcriptions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "openai/whisper-1", "audio": "file_abc123", "language": "en"}'
 # → { "text": "...", "language": "en", "duration": 12.3, "segments": [...], "usage": {...} }
 ```
@@ -109,13 +111,13 @@ curl -s -X POST https://api.opper.ai/v3/audio/transcriptions \
 ```bash
 # Clone a voice — audio as file_id, URL, or data-URI (reference sample is transient, never stored)
 curl -s -X POST https://api.opper.ai/v3/audio/voices \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "mistral/voxtral-mini-2602", "name": "narrator", "audio": "file_abc123"}'
 # → { "id": "voice_...", "object": "voice", "provider": "mistral", "expires_at": ..., ... }
 
 # Use the cloned voice
 curl -s -X POST https://api.opper.ai/v3/audio/speech \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "mistral/voxtral-mini-2602", "input": "Hello from a cloned voice", "voice": "voice_..."}'
 ```
 
@@ -128,13 +130,13 @@ One endpoint for both: `POST /v3/audio/generations`. Pick the model by type: `GE
 ```bash
 # A sound effect: one action per request, described as the material
 curl -s -X POST https://api.opper.ai/v3/audio/generations \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "elevenlabs/eleven_text_to_sound_v2", "prompt": "a single wooden block knock, close, dry", "duration_seconds": 1}'
 # → { "id": "snd_...", "audio": { "b64_json": "...", "mime_type": "audio/mpeg" }, "usage": { "cost": 0.002, "duration_seconds": 1 } }
 
 # Music with a timed plan (models with the audio_sections capability)
 curl -s -X POST https://api.opper.ai/v3/audio/generations \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "elevenlabs/music_v2_5", "sections": [
         {"duration_ms": 8000, "prompt": "quiet marimba intro, 120 BPM", "styles": ["marimba", "instrumental"]},
         {"duration_ms": 8000, "prompt": "same marimba, fuller, resolves on a final chord", "negative_styles": ["vocals"]}]}'
@@ -156,7 +158,7 @@ This example starts with an existing 30-second MP3, keeps all 30 seconds and gen
 import base64, os, requests
 from pathlib import Path
 base = "https://api.opper.ai/v3"
-headers = {"Authorization": f"Bearer {os.environ['OPPER_API_KEY']}"}
+headers = {"Authorization": f"Bearer YOUR_OPPER_API_KEY"}
 model = "elevenlabs/music_v2_5"
 audio = "data:audio/mpeg;base64," + base64.b64encode(Path("source-30s.mp3").read_bytes()).decode()
 upload = requests.post(f"{base}/audio/songs", headers=headers,
@@ -202,13 +204,13 @@ Video is **always async**: submit, get a `202` with a `status_url`, then poll un
 ```bash
 # 1. Submit
 curl -s -X POST https://api.opper.ai/v3/videos \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "bytedance:ap/seedance-2.5", "prompt": "the balloon drifts at dawn",
        "seconds": 5, "resolution": "720p", "aspect_ratio": "9:16"}'
 # → 202 { "id": "...", "status_url": "https://api.opper.ai/v3/artifacts/{id}/status" }
 
 # 2. Poll
-curl -s -H "Authorization: Bearer $OPPER_API_KEY" \
+curl -s -H "Authorization: Bearer YOUR_OPPER_API_KEY" \
   "https://api.opper.ai/v3/artifacts/{id}/status"
 # → { "status": "completed", "url": "...", "expires_at": "...", "usage": { "cost": ..., "seconds": ... } }   (or "processing"; "file_id" too with store: true)
 ```
@@ -286,7 +288,7 @@ Turn a PDF or image into structured markdown. Billed **per page**.
 
 ```bash
 curl -s -X POST https://api.opper.ai/v3/ocr \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"model": "mistral/mistral-ocr-latest",
        "document": {"type": "document_url", "document_url": "https://example.com/report.pdf"}}'
 # → { "pages": [{ "index": 0, "markdown": "...", "elements": [...] }], "usage": {"pages_processed": N} }
@@ -331,13 +333,13 @@ Low-latency, bidirectional audio (plus text, and image / video frames on some pr
 
 **Auth — two ways:**
 
-- **Server-side**: connect with a project-scoped runtime `Authorization: Bearer $OPPER_API_KEY`.
+- **Server-side**: connect with a project-scoped runtime `Authorization: Bearer YOUR_OPPER_API_KEY`.
 - **Browser-side**: mint a ticket from `POST /v3/realtime-sessions`, then connect passing it as `?ticket=<value>` or `Sec-WebSocket-Protocol: opper-ticket.<value>` — never ship the API key to the browser.
 
 ```bash
 # Mint a browser ticket
 curl -s -X POST https://api.opper.ai/v3/realtime-sessions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{"config": {"model": "openai/gpt-realtime-2", "voice": "alloy"}, "locked_fields": []}'
 # → { "ticket": "...", "expires_at": "..." }
 ```

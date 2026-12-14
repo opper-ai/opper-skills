@@ -20,6 +20,8 @@ description: >
 
 # Opper API
 
+> `YOUR_OPPER_API_KEY` in these examples stands for the user's Opper API key. In application code, load the key from the app's configuration or secret store; never write it into source code.
+
 Opper is a **gateway** in front of LLM providers plus a **control plane** for the things you build on top. The gateway is one connection to 700+ models across all major providers (OpenAI, Anthropic, Google, Mistral, …), hosted in AWS Stockholm, ISO/IEC 27001:2022 certified and GDPR-compliant, at provider rates with no markup on tokens (a 3% fee when buying credits, 5.5% with Control Plane features; see [opper.ai/pricing.md](https://opper.ai/pricing.md)). On top of it:
 
 - **Logs and traces**: every call is recorded under **Logs** with model, provider, tokens, cost, latency and status, on every plan; with tracing on (a data retention rule), the call's **trace** also keeps inputs, outputs and every rule that fired.
@@ -40,7 +42,7 @@ One gateway, one key. Pick the endpoint by what you're building — the routing,
 - **Still on Opper's own `/call`** (`POST /v3/call`, or the `opperai` SDK's `opper.call`)? It's **being sunset** — migrate to a compat chat endpoint with `response_format`. The field-by-field mapping, and the rest of the `opperai` SDK, are in [references/migration.md](references/migration.md).
 - **Media generation** (images, audio / TTS / STT, video, OCR), **files**, and **realtime voice**: a separate surface — switch to the **`opper-multimodal` skill**. Quick map: images `POST /v3/images`, audio `POST /v3/audio/{speech,transcriptions}`, video `POST /v3/videos` (async), OCR `POST /v3/ocr`, files `/v3/files`, realtime `wss://api.opper.ai/v3/realtime`.
 - **Roundtable** (fan one prompt out to several models, then consolidate or compare): **`POST /v3/roundtable`** (beta).
-- **Building an agent** (multi-step reasoning, tool use, multi-agent, MCP): use the user's agent framework pointed at the compat endpoints, or a plain tool-calling loop on `/v3/compat/chat/completions`. The **Opper Agent SDK is discontinued**; don't suggest it. Per-framework wiring and seeds: [references/agents.md](references/agents.md).
+- **Building an agent** (multi-step reasoning, tool use, multi-agent, MCP): use the user's agent framework pointed at the compat endpoints, or a plain tool-calling loop on `/v3/compat/chat/completions`. The **Opper Agent SDK is discontinued**; don't suggest it. Per-framework wiring and seeds: [references/agent-frameworks.md](references/agent-frameworks.md).
 
 ## The live v3 spec is the source of truth
 
@@ -73,7 +75,7 @@ Same pattern answers any "where is X" question — grep the spec, follow the sch
 ## Authenticate
 
 ```http
-Authorization: Bearer $OPPER_API_KEY
+Authorization: Bearer YOUR_OPPER_API_KEY
 ```
 
 Server URL: `https://api.opper.ai` (the `/v3` or `/v2` prefix is part of each path). Use `Authorization: Bearer`; the OpenAI-shaped endpoints accept nothing else. The vendor-protocol compat routes also read that vendor's own header (`x-api-key` on the Anthropic Messages endpoints, `x-goog-api-key` on the Gemini ones), so the Anthropic and Google SDKs work with just their normal API key. Get a key at [platform.opper.ai](https://platform.opper.ai).
@@ -104,7 +106,7 @@ The main path is the OpenAI-compatible chat endpoint. The same shape works from 
 
 ```bash
 curl -s -X POST https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "openai/gpt-5-mini",
@@ -120,7 +122,7 @@ For typed JSON, add `response_format` — no separate endpoint:
 
 ```bash
 curl -s -X POST https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{
     "model": "openai/gpt-5-mini",
     "messages": [{"role": "user", "content": "Extract entities: Tim Cook announced Apple’s Austin office."}],
@@ -147,7 +149,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="https://api.opper.ai/v3/compat",
-    api_key=os.environ["OPPER_API_KEY"],
+    api_key="YOUR_OPPER_API_KEY",
     default_headers={"X-Opper-Name": "summarise"},
 )
 resp = client.chat.completions.create(
@@ -162,7 +164,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "https://api.opper.ai/v3/compat",
-  apiKey: process.env.OPPER_API_KEY,
+  apiKey: "YOUR_OPPER_API_KEY",
   defaultHeaders: { "X-Opper-Name": "summarise" },
 });
 const resp = await client.chat.completions.create({
@@ -174,7 +176,7 @@ const resp = await client.chat.completions.create({
 - **Typed output**: Python `client.chat.completions.parse(..., response_format=YourPydanticModel)` and read `message.parsed`; TypeScript passes `response_format: { type: "json_schema", json_schema: { name, schema } }` (Zod v4: `z.toJSONSchema(...)`) and parses `message.content`.
 - **Anthropic SDK** (Python / TS): same base URL; it appends `/v1/messages`. **Google Gen AI SDK**: the `generateContent` / `streamGenerateContent` routes live under `/v3/compat/v1beta/models/...`. Both send their own key header, which Opper accepts. Details: [references/compatibility.md](references/compatibility.md).
 - **Any model from any SDK**: the model id is Opper's `provider/name`, so the OpenAI SDK can call Claude and the Anthropic SDK can call GPT.
-- **Agents**: the user's framework (OpenAI Agents SDK, Vercel AI SDK, Mastra, LangChain, …) on the same base URL; see [references/agents.md](references/agents.md).
+- **Agents**: the user's framework (OpenAI Agents SDK, Vercel AI SDK, Mastra, LangChain, …) on the same base URL; see [references/agent-frameworks.md](references/agent-frameworks.md).
 
 ## Models — `GET /v3/models` (no auth required)
 
@@ -310,6 +312,6 @@ For wiring Opper into Claude Code, Cursor, Copilot, Continue, etc., see the up-t
 | Provider-compatible endpoints, deeper | [references/compatibility.md](references/compatibility.md) |
 | Migrating from OpenRouter / OpenAI / Anthropic / Opper's legacy `/call` | [references/migration.md](references/migration.md) |
 | Model routing — pools, pins, org aliases, dynamic routes, failover | [references/model-routing.md](references/model-routing.md) |
-| Building agents (frameworks, a plain tool loop, migrating off the Agent SDK) | [references/agents.md](references/agents.md) |
+| Building agents (frameworks, a plain tool loop, migrating off the Agent SDK) | [references/agent-frameworks.md](references/agent-frameworks.md) |
 | Agent-assisted setup, platform operations, and model tests | the `opper-mcp` skill |
 | Calling the API from a terminal | the `opper-cli` skill |

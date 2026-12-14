@@ -26,9 +26,10 @@
     "./skills/opper-mcp",
     "./skills/opper-multimodal"
   ],
-  "icon": "./assets/opper-icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.opper.ai",
   "supportUrl": "https://opper.ai/contact",
   "privacyPolicyUrl": "https://opper.ai/privacy",
-  "termsOfServiceUrl": "https://opper.ai/terms"
+  "termsOfServiceUrl": "https://opper.ai/terms",
+  "version": "2026.11.23"
 }

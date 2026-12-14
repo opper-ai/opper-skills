@@ -12,7 +12,7 @@ Before — a typical structured `/v3/call`:
 
 ```bash
 curl -s -X POST https://api.opper.ai/v3/call \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -d '{
     "name": "extract_room_details",
     "instructions": "Extract details about the room described in the text.",
@@ -30,7 +30,7 @@ After — the same task on `/v3/compat/chat/completions`:
 
 ```bash
 curl -s -X POST https://api.opper.ai/v3/compat/chat/completions \
-  -H "Authorization: Bearer $OPPER_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_OPPER_API_KEY" -H "Content-Type: application/json" \
   -H "X-Opper-Name: extract_room_details" \
   -d '{
     "model": "openai/gpt-5-mini",
@@ -80,7 +80,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="https://api.opper.ai/v3/compat",
-    api_key=os.environ["OPPER_API_KEY"],
+    api_key="YOUR_OPPER_API_KEY",
     default_headers={"X-Opper-Name": "extract_room_details"},
 )
 resp = client.chat.completions.parse(   # .parse() takes the Pydantic model directly
@@ -112,7 +112,7 @@ Opper no longer develops its own SDKs (`opperai` on PyPI and npm, and the older 
 | `opper.embeddings` | `client.embeddings.create(...)` on `/v3/compat/embeddings` |
 | `opper.models` | `GET https://api.opper.ai/v3/models` (no key needed) |
 | images, audio, video, OCR, realtime | the dedicated endpoints in the `opper-multimodal` skill |
-| `Agent`, `tool`, `Conversation`, `Hooks`, `mcp` | the user's agent framework on compat; table in [agents.md](agents.md) |
+| `Agent`, `tool`, `Conversation`, `Hooks`, `mcp` | the user's agent framework on compat; table in [agent-frameworks.md](agent-frameworks.md) |
 
 ## From OpenRouter (OpenAI-compatible)
 
@@ -121,7 +121,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="https://api.opper.ai/v3/compat",
-    api_key=os.environ["OPPER_API_KEY"],
+    api_key="YOUR_OPPER_API_KEY",
 )
 
 resp = client.chat.completions.create(
@@ -149,7 +149,7 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic({
   baseURL: "https://api.opper.ai/v3/compat",
-  apiKey: process.env.OPPER_API_KEY,
+  apiKey: "YOUR_OPPER_API_KEY",
 });
 ```
 

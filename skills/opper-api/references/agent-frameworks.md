@@ -30,7 +30,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="https://api.opper.ai/v3/compat",
-    api_key=os.environ["OPPER_API_KEY"],
+    api_key="YOUR_OPPER_API_KEY",
     default_headers={
         "X-Opper-Name": "trip-planner",      # names the calls for tracing
         "X-Opper-Tags": "app:trip-planner",  # find the run's calls in Logs by tag
@@ -74,7 +74,7 @@ from openai import AsyncOpenAI
 from agents import Agent, OpenAIChatCompletionsModel, Runner, function_tool, set_tracing_disabled
 
 set_tracing_disabled(True)  # otherwise the SDK exports each run's trace, inputs and outputs included, to OpenAI
-client = AsyncOpenAI(base_url="https://api.opper.ai/v3/compat", api_key=os.environ["OPPER_API_KEY"])
+client = AsyncOpenAI(base_url="https://api.opper.ai/v3/compat", api_key="YOUR_OPPER_API_KEY")
 
 @function_tool
 def get_weather(city: str) -> str:

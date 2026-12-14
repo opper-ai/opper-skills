@@ -47,8 +47,6 @@ First inspect your available tools for an existing Opper MCP connection. If pres
 Probe the project and application credentials without printing secrets:
 
 ```bash
-test -n "$OPPER_API_KEY" && echo "OPPER_API_KEY set" || echo "OPPER_API_KEY not set"
-
 # Is the project already using Opper?
 grep -lE '"opperai"|opper-ai' package.json pyproject.toml requirements.txt 2>/dev/null
 
@@ -116,27 +114,9 @@ Include an explicit `model` (e.g. `anthropic/claude-sonnet-4.6`, `openai/gpt-5`)
 
 ## Phase 3: Guide
 
-Fetch the chosen sub-skill verbatim and follow it. Never paraphrase — sub-skills point at live sources of truth that change over time.
+Load the chosen sub-skill and follow it; the sub-skills ship in this plugin. Never paraphrase — sub-skills point at live sources of truth that change over time.
 
-**Sub-skill fetch — primary, then fallback:**
-
-```bash
-# Primary (mirrors the opper-ai/opper-skills repo)
-curl -sL https://skills.opper.ai/opper-mcp/SKILL.md
-curl -sL https://skills.opper.ai/opper-cli/SKILL.md
-curl -sL https://skills.opper.ai/opper-api/SKILL.md
-curl -sL https://skills.opper.ai/opper-multimodal/SKILL.md
-
-# Fallback if skills.opper.ai is unreachable
-curl -sL https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-mcp/SKILL.md
-curl -sL https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-cli/SKILL.md
-curl -sL https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-api/SKILL.md
-curl -sL https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-multimodal/SKILL.md
-```
-
-If the skill is already installed locally (under `.claude/skills/`, `~/.claude/skills/`, `.cursor/rules/`, etc.), load it through your agent's normal mechanism instead of fetching. A local copy starts with a version note; follow it, since it tells you when the copy is stale and the live one should be read instead.
-
-Sub-skills will often instruct you to fetch a deeper reference (e.g. `references/migration.md`, `references/agents.md`). Follow those pointers — they exist because the parent skill is intentionally short.
+Sub-skills will often instruct you to fetch a deeper reference (e.g. `references/migration.md`, `references/agent-frameworks.md`). Follow those pointers — they exist because the parent skill is intentionally short.
 
 ---
 
@@ -179,7 +159,7 @@ Once something works, suggest **one** natural next step — don't dump the whole
 | Any working integration, agent needs platform access | Connect MCP to inspect usage/traces and manage the project through discovered tools | [MCP connection instructions](https://opper.ai/mcp) |
 | Any working integration | See every call under **Logs** at [platform.opper.ai](https://platform.opper.ai); turn tracing on with a data retention rule to keep inputs, outputs and the trace tree | [control-plane/logs](https://docs.opper.ai/control-plane/logs) |
 | User wants their coding agent's own inference routed through Opper | `opper launch claude` (or `codex` / `opencode`) to route their coding agent through Opper | — |
-| Migrated from OpenAI/Anthropic | Stay on the provider SDK — add `response_format` for structured output and the `X-Opper-Name` header for named tracing; build agents with their framework on compat (`opper-api` skill, `references/agents.md`) | — |
+| Migrated from OpenAI/Anthropic | Stay on the provider SDK — add `response_format` for structured output and the `X-Opper-Name` header for named tracing; build agents with their framework on compat (`opper-api` skill, `references/agent-frameworks.md`) | — |
 
 
 **Close the loop.** If anything along the way was missing, unclear or wrong (a model, a doc, an error you could not explain), offer to send it to the Opper team as general feedback, and send it once the user agrees (see the last ground rule).
@@ -194,12 +174,6 @@ Once something works, suggest **one** natural next step — don't dump the whole
 | `opper-cli` | https://skills.opper.ai/opper-cli/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-cli/SKILL.md | Terminal: login, traces, usage, models, `opper launch` |
 | `opper-api` | https://skills.opper.ai/opper-api/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-api/SKILL.md | Application code on the OpenAI / Anthropic / Google SDKs or an agent framework via `/v3/compat`, raw HTTP, gateway concepts, structured output, server-side tools, building agents, migration |
 | `opper-multimodal` | https://skills.opper.ai/opper-multimodal/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-multimodal/SKILL.md | Media generation (images, speech, transcription, music, sound effects, video, OCR), files, vision/PDF input, realtime voice |
-
-Install everything locally:
-
-```bash
-npx skills add opper-ai/opper-skills
-```
 
 ---
 
