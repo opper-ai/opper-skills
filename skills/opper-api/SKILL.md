@@ -20,7 +20,7 @@ description: >
 
 # Opper API
 
-> `YOUR_OPPER_API_KEY` in these examples stands for the user's Opper API key. In application code, load the key from the app's configuration or secret store; never write it into source code.
+> Values such as `YOUR_OPPER_API_KEY` in these examples stand for the user's own Opper credentials. In application code, load them from the app's configuration or secret store; never write them into source code.
 
 Opper is a **gateway** in front of LLM providers plus a **control plane** for the things you build on top. The gateway is one connection to 700+ models across all major providers (OpenAI, Anthropic, Google, Mistral, …), hosted in AWS Stockholm, ISO/IEC 27001:2022 certified and GDPR-compliant, at provider rates with no markup on tokens (a 3% fee when buying credits, 5.5% with Control Plane features; see [opper.ai/pricing.md](https://opper.ai/pricing.md)). On top of it:
 

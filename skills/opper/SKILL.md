@@ -68,7 +68,6 @@ Cross-reference findings against this decision table:
 | `opperai` already in deps | **Existing Opper integration** — likely debug or extend | The `opperai` SDK is no longer developed; answer the question, then offer the move to their provider SDK on `/v3/compat` |
 | OpenAI / Anthropic / Google / OpenRouter imports, no Opper | **Migration candidate** | `/v3/compat` — drop-in, zero code change |
 | User mentions image / audio / music / sound effect / video / OCR generation, or files | (any lane) | **Multimodal endpoints** → load `opper-multimodal` (`/v3/images`, `/v3/audio/*`, `/v3/videos`, `/v3/ocr`, `/v3/files`) |
-| User wants to produce a whole video (promo, explainer, trailer, animated short) | (any lane) | **Guide** → load `guides/video-production` (https://skills.opper.ai/guides/video-production/SKILL.md): open-source tools plus Opper media; it routes back to `opper-multimodal` for payloads |
 | User mentions voice / two-way audio | (any lane) | **Realtime** → load `opper-multimodal` (`wss://api.opper.ai/v3/realtime`) |
 | User wants their agent to set up/manage Opper or test models | (any lane) | **MCP** → load `opper-mcp` |
 | User explicitly wants CLI/shell workflows or to route their coding agent's own inference through Opper | (any lane) | **CLI** (`opper login`, `opper launch`) |
@@ -168,12 +167,12 @@ Once something works, suggest **one** natural next step — don't dump the whole
 
 ## Sub-skill index
 
-| Skill | Primary URL | Fallback (GitHub raw) | When to load |
-|---|---|---|---|
-| `opper-mcp` | https://skills.opper.ai/opper-mcp/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-mcp/SKILL.md | Agent-assisted setup, platform operations, model tests, private application key delivery |
-| `opper-cli` | https://skills.opper.ai/opper-cli/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-cli/SKILL.md | Terminal: login, traces, usage, models, `opper launch` |
-| `opper-api` | https://skills.opper.ai/opper-api/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-api/SKILL.md | Application code on the OpenAI / Anthropic / Google SDKs or an agent framework via `/v3/compat`, raw HTTP, gateway concepts, structured output, server-side tools, building agents, migration |
-| `opper-multimodal` | https://skills.opper.ai/opper-multimodal/SKILL.md | https://raw.githubusercontent.com/opper-ai/opper-skills/main/opper-multimodal/SKILL.md | Media generation (images, speech, transcription, music, sound effects, video, OCR), files, vision/PDF input, realtime voice |
+| Skill | When to load |
+|---|---|
+| `opper-mcp` | Agent-assisted setup, platform operations, model tests, private application key delivery |
+| `opper-cli` | Terminal: login, traces, usage, models, `opper launch` |
+| `opper-api` | Application code on the OpenAI / Anthropic / Google SDKs or an agent framework via `/v3/compat`, raw HTTP, gateway concepts, structured output, server-side tools, building agents, migration |
+| `opper-multimodal` | Media generation (images, speech, transcription, music, sound effects, video, OCR), files, vision/PDF input, realtime voice |
 
 ---
 

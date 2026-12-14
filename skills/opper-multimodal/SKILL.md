@@ -21,7 +21,7 @@ description: >
 
 # Opper Multimodal & Realtime
 
-> `YOUR_OPPER_API_KEY` in these examples stands for the user's Opper API key. In application code, load the key from the app's configuration or secret store; never write it into source code.
+> Values such as `YOUR_OPPER_API_KEY` in these examples stand for the user's own Opper credentials. In application code, load them from the app's configuration or secret store; never write them into source code.
 
 Everything **beyond text**: generate and edit media, run OCR, store and reuse files, send images and PDFs to a model, and run two-way voice over a WebSocket. Same gateway, same `Authorization: Bearer YOUR_OPPER_API_KEY`, same Control Plane governance and tracing as the text endpoints — just different surfaces.
 
@@ -251,7 +251,7 @@ For async jobs (`POST /v3/videos`, and `POST /v3/images` with `"async": true`), 
 // TypeScript (Express): npm i standardwebhooks express
 import express from "express";
 import { Webhook } from "standardwebhooks";
-const wh = new Webhook(process.env.OPPER_WEBHOOK_SECRET!); // whsec_...
+const wh = new Webhook("YOUR_OPPER_WEBHOOK_SECRET"); // whsec_...
 express().post("/webhooks/opper", express.raw({ type: "application/json" }), (req, res) => {
   let event;
   try { event = wh.verify(req.body.toString(), req.headers as Record<string, string>); }
@@ -266,7 +266,7 @@ express().post("/webhooks/opper", express.raw({ type: "application/json" }), (re
 import os
 from fastapi import FastAPI, Request, Response
 from standardwebhooks import Webhook
-wh, app = Webhook(os.environ["OPPER_WEBHOOK_SECRET"]), FastAPI()
+wh, app = Webhook("YOUR_OPPER_WEBHOOK_SECRET"), FastAPI()
 
 @app.post("/webhooks/opper")
 async def opper_webhook(request: Request):
