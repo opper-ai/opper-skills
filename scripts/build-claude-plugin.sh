@@ -104,8 +104,9 @@ done
 # Credential reads become the placeholder, the router stops fetching its
 # sub-skills and installing the repo, and links follow the rename above.
 # Literal replacements (index, not regex), so the same in every awk. A block
-# the build drops must end in a closing fence, and an index row must have four
-# cells; otherwise this fails rather than drop the rest of the file.
+# the build drops must be a code fence right under its heading, closed, and an
+# index row must have four cells; otherwise this fails rather than drop the
+# rest of the file.
 directory_safe() {
   awk '
     function swap(s, from, to,    out, i) {
@@ -121,6 +122,7 @@ directory_safe() {
     /^If the skill is already installed locally/ { drop_blank = 1; next }
     /^Install everything locally:/ { skip_block = 1; fences = 0; next }
     skip_block {
+      if (!fences && $0 != "" && $0 !~ /^```/) { bad_block = FNR; exit 1 }
       if ($0 ~ /^```/ && ++fences == 2) { skip_block = 0; drop_blank = 1 }
       next
     }
@@ -153,6 +155,7 @@ directory_safe() {
       print s
     }
     END {
+      if (bad_block) { print "line " bad_block ": a block the build drops does not start with a code fence" > "/dev/stderr"; exit 1 }
       if (bad_row) { print "line " bad_row ": a sub-skill index row without four cells" > "/dev/stderr"; exit 1 }
       if (skip_block) { print "a block the build drops has no closing fence" > "/dev/stderr"; exit 1 }
     }
@@ -249,7 +252,7 @@ while IFS= read -r -d '' f; do
   # TOKEN. Placeholders and a bare `NAME` in backticks are fine.
   reads="$(awk '
     { line = $0; gsub(/YOUR_[A-Z0-9_]+|`[A-Z0-9_]+`/, "", line) }
-    line ~ /os[.]environ|getenv[(]|process[.]env|Deno[.]env|env::var/ ||
+    line ~ /os[.]environ|getenv[(]|process[.]env|Deno[.]env|env::var|import[.]meta[.]env|ENV[[]|[$]env:/ ||
     line ~ /[$][{]?[A-Z0-9_]*(KEY|SECRET|TOKEN)/ { print "  " FNR ": " $0 }
   ' "$f")"
   if [[ -n "$reads" ]]; then
