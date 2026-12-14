@@ -21,9 +21,15 @@ Guides are community recipes: how we combine Opper with other tools to make some
 | Guide | What it covers |
 |---|---|
 | [`video-production`](./guides/video-production/) | Making videos with open-source tools (HyperFrames, GSAP, FFmpeg) and Opper media: brief and cue file, images, clips, voice, music, sound effects, captions, mixing and a measured review loop |
+| [`app-walkthrough`](./guides/app-walkthrough/) | A narrated video walkthrough of your own web or desktop app, recorded by an agent that can run commands: click path, Opper voice first, Playwright timed to the voice with a drawn cursor and highlights, FFmpeg zoom, captions and a vision-model frame review |
+| [`concept-explainer`](./guides/concept-explainer/) | An animated, narrated explainer of an idea (an algorithm, a pricing model, a process, a data story), with the renderer chosen by the subject: Manim, HyperFrames with GSAP, Motion Canvas, D3 or SVG, generated media through Opper, or Blender, all timed to an Opper voice |
+
+The two newer guides are for agents with a shell (Claude Code, Codex, Claude desktop). In a chat app with no shell, the [`narrated-explainer`](./media/narrated-explainer/) media recipe covers explainers and walkthroughs from screenshots.
 
 ```bash
 npx skills add opper-ai/opper-skills/guides/video-production
+npx skills add opper-ai/opper-skills/guides/app-walkthrough
+npx skills add opper-ai/opper-skills/guides/concept-explainer
 curl -sL https://skills.opper.ai/guides/video-production/SKILL.md
 ```
 
