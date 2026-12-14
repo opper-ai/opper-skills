@@ -188,9 +188,9 @@ content_policy() {
       return out s
     }
     BEGIN {
-      ndrop = split("| `image generate <prompt>` |\n| `video generate <prompt>` |\n| `agents list` / `launch <agent>` |\n| Multimodality concepts (docs) |\n- **Media generation** — dedicated endpoints\n- Multimodality (images, audio, video) and realtime voice\n  agents (Claude Code, OpenCode, Codex, Hermes, Pi) with their inference", drop, "\n")
+      ndrop = split("| `image generate <prompt>` |\n| `video generate <prompt>` |\n| `agents list` / `launch <agent>` |\n| Multimodality concepts (docs) |\n- **Media generation** — dedicated endpoints\n- Multimodality (images, audio, video) and realtime voice\n  agents (Claude Code, OpenCode, Codex, Hermes, Pi) with their inference\n| Coding assistant integrations |\n| `editors list/opencode/continue` |\n| Realtime quickstart |", drop, "\n")
     }
-    /^## Media generation, files & realtime/ || /^## Launching agents through Opper/ { section = 1; next }
+    /^## Media generation, files & realtime/ || /^## Launching agents through Opper/ || /^## Coding assistant integrations/ { section = 1; next }
     section && /^## / { section = 0 }
     section { next }
     drop_blank && $0 == "" { drop_blank = 0; next }
@@ -204,23 +204,34 @@ content_policy() {
       s = swap(s, " Example: *\"Are you building a text/chat feature, or generating media (image / audio / video)?\"*", "")
       s = swap(s, "| User explicitly wants CLI/shell workflows or to route their coding agent\047s own inference through Opper | (any lane) | **CLI** (`opper login`, `opper launch`) |", "| User explicitly wants CLI/shell workflows | (any lane) | **CLI** (`opper login`) |")
       s = swap(s, ", models, `opper launch` |", ", models |")
-      s = swap(s, ", private file delivery, editor configuration, and `opper launch`.", ", private file delivery and editor configuration.")
+      s = swap(s, ", private file delivery, editor configuration, and `opper launch`.", " and private file delivery.")
+      s = swap(s, " You can mix surfaces in one app — e.g. compat chat for the conversation, a media endpoint for an image, realtime for voice.", "")
+      s = swap(s, "Model access covers every model type (text, embeddings, image, speech, transcription, video, OCR, realtime, rerank); spend limits also cover image, speech and video generation; checks", "Model access covers every model type; checks")
       # opper-api
       s = swap(s, " For media generation (images, audio, video,", "")
       s = swap(s, "  OCR), files, and realtime voice, use `opper-multimodal`. For endpoint", "  For endpoint")
       s = swap(s, "see the `opper-multimodal` skill, and ", "see ")
       s = swap(s, " The modality endpoints below also have scoped discovery lists.", "")
+      s = swap(s, "Filter by capability and type: ", "Filter by capability: ")
+      s = swap(s, ", `?type=image|tts|stt|video`", "")
+      s = swap(s, "## Structured output, media, and more", "## Structured output and more")
+      s = swap(s, "| The full endpoint map (media, realtime, roundtable) |", "| The full endpoint map (roundtable) |")
+      s = swap(s, "| Media, realtime, roundtable endpoints |", "| Roundtable endpoint |")
+      s = swap(s, "Same signing, retries and URL rules as media webhooks: https://docs.opper.ai/build/multimodal/webhooks", "Webhooks are signed and retried: https://docs.opper.ai/build/multimodal/webhooks")
       # opper-cli
       s = swap(s, " generating images and video,", "")
-      s = swap(s, "configuring AI code editors, and launching coding", "and configuring AI code editors.")
+      s = swap(s, "installing bundled skills, configuring AI code editors, and launching coding", "and installing bundled skills.")
       s = swap(s, "  routed through Opper. Use this skill", "  Use this skill")
       s = swap(s, "`@opperai/cli`, `opper launch`, or", "`@opperai/cli`, or")
-      s = swap(s, "editor configuration, private local key", "editor configuration, or private local key")
+      s = swap(s, "shell commands, editor configuration, private local key", "shell commands or private local key")
       s = swap(s, "delivery, or agent launch workflows.", "delivery.")
-      s = swap(s, "It also **launches coding agents** (Claude Code, OpenCode, Codex, Hermes, Pi) with their model traffic routed through Opper, **installs bundled skills**, and", "It also **installs bundled skills** and")
+      s = swap(s, "It also **launches coding agents** (Claude Code, OpenCode, Codex, Hermes, Pi) with their model traffic routed through Opper, **installs bundled skills**, and **wires AI code editors** to Opper.", "It also **installs bundled skills**.")
+      s = swap(s, "(Account · Agents · Skills · Opper)", "(Account · Skills · Opper)")
+      s = swap(s, "| Install, agents matrix, releases, license |", "| Install, releases, license |")
       s = swap(s, " Connecting MCP provides Opper tools; `opper launch` routes the agent\047s own inference through Opper.", "")
       # opper-mcp
-      s = swap(s, "load `opper-cli` for `opper launch` or `opper-api` for provider-compatible endpoints.", "load `opper-api` for provider-compatible endpoints.")
+      s = swap(s, "  for explicit CLI or shell workflows and launching an agent\047s own inference", "  for explicit CLI or shell workflows; use opper-api for application")
+      s = swap(s, "  through Opper; use opper-api for application integration.", "  integration.")
       s = swap(s, "For streaming, advanced tool calling, multimodal generation, or realtime, load `opper-api` or `opper-multimodal` and use their actual application integration path.", "For streaming or advanced tool calling, load `opper-api` and use its actual application integration path.")
       dropped = index(s, "opper-multimodal") || index(s, "opper launch")
       for (i = 1; i <= ndrop && !dropped; i++) dropped = index(s, drop[i])
@@ -340,8 +351,8 @@ while IFS= read -r -d '' f; do
   fi
 done < <(find "$OUT" -type f -name '*.md' -print0)
 
-# The content policy: nothing that generates media or launches an agent.
-if grep -rniE 'opper-multimodal|opper launch|music|sound effect|voice clon|/v3/(images|videos|audio)|(image|video) generate|launch(es|ing)? coding agents?' \
+# The content policy: nothing that generates media or launches or wires up an agent.
+if grep -rniE 'opper-multimodal|opper launch|music|sound effect|voice clon|/v3/(images|videos|audio)|(image|video) generate|launch(es|ing)? (an |coding )?agents?|own (model traffic|inference)|(^|[^a-z])media([^a-z]|$)|realtime|speech|(^|[^a-z])tts([^a-z]|$)|coding assistant|code editors?|editors (list|opencode|continue)' \
     --include='*.md' --include='*.json' "$OUT" >&2; then
   echo "FATAL: the lines above point at media generation or opper launch; extend content_policy." >&2; fail=1
 fi
