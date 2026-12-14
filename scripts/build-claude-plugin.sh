@@ -24,6 +24,13 @@
 #     plugin), its `npx skills add` line, the URL columns of its sub-skill
 #     index and its pointer to a guide this plugin doesn't ship.
 #
+# Its content policy also bans, from anyone, skills that generate media
+# (images, video, speech, music, cloned voices), and bounces a plugin that
+# starts another agent on a model address it gives (`opper launch`). So the
+# copy leaves out opper-multimodal and the CLI's image, video and launch
+# commands, and drops or rewrites every line that points at them
+# (content_policy below). Everywhere else these stay as they are.
+#
 # plugin.json has no version, on purpose: with one, Claude Code keeps users on
 # their cached copy until the string changes; without, every new commit of the
 # branch reaches them. The directory only warns about it.
@@ -50,6 +57,8 @@ cd "$REPO_ROOT"
 OUT="${1:-_claude-plugin}"
 MANIFEST=".claude-plugin/plugin.json"
 ICON="assets/opper-icon.png"
+# Skills the Claude copy leaves out (the content policy above).
+SKIP_SKILLS=" opper-multimodal "
 
 for f in "$MANIFEST" .mcp.json LICENSE "$ICON"; do
   [[ -f "$f" ]] || { echo "FATAL: $f not found." >&2; exit 1; }
@@ -79,6 +88,7 @@ clean_skill() {
 
 SKILLS=()
 while IFS= read -r path; do
+  [[ "$SKIP_SKILLS" == *" ${path##*/} "* ]] && continue
   SKILLS+=("${path#./}")
 done < <(jq -r '.skills[]' "$MANIFEST")
 [[ ${#SKILLS[@]} -gt 0 ]] || { echo "FATAL: $MANIFEST lists no skills." >&2; exit 1; }
@@ -162,6 +172,65 @@ directory_safe() {
   ' "$1"
 }
 
+# The content policy: the sections on media and on launching agents go, so
+# does every line that points at opper-multimodal or `opper launch` or names
+# the CLI's image/video commands, and the lines worth keeping are rewritten
+# first. Literal text, so a skill edit can make a line slip through; the
+# check further down then fails the build.
+content_policy() {
+  awk '
+    function swap(s, from, to,    out, i) {
+      out = ""
+      while ((i = index(s, from)) > 0) {
+        out = out substr(s, 1, i - 1) to
+        s = substr(s, i + length(from))
+      }
+      return out s
+    }
+    BEGIN {
+      ndrop = split("| `image generate <prompt>` |\n| `video generate <prompt>` |\n| `agents list` / `launch <agent>` |\n| Multimodality concepts (docs) |\n- **Media generation** — dedicated endpoints\n- Multimodality (images, audio, video) and realtime voice\n  agents (Claude Code, OpenCode, Codex, Hermes, Pi) with their inference", drop, "\n")
+    }
+    /^## Media generation, files & realtime/ || /^## Launching agents through Opper/ { section = 1; next }
+    section && /^## / { section = 0 }
+    section { next }
+    drop_blank && $0 == "" { drop_blank = 0; next }
+    {
+      drop_blank = 0
+      s = $0
+      # opper (router)
+      s = swap(s, "explicit CLI and shell workflows or launching coding agents through Opper;", "explicit CLI and shell workflows;")
+      s = swap(s, "raw HTTP, and platform concepts;", "raw HTTP, and platform concepts.")
+      s = swap(s, "  or opper-multimodal for media, files, and realtime voice. Own setup", "  Own setup")
+      s = swap(s, " Example: *\"Are you building a text/chat feature, or generating media (image / audio / video)?\"*", "")
+      s = swap(s, "| User explicitly wants CLI/shell workflows or to route their coding agent\047s own inference through Opper | (any lane) | **CLI** (`opper login`, `opper launch`) |", "| User explicitly wants CLI/shell workflows | (any lane) | **CLI** (`opper login`) |")
+      s = swap(s, ", models, `opper launch` |", ", models |")
+      s = swap(s, ", private file delivery, editor configuration, and `opper launch`.", ", private file delivery and editor configuration.")
+      # opper-api
+      s = swap(s, " For media generation (images, audio, video,", "")
+      s = swap(s, "  OCR), files, and realtime voice, use `opper-multimodal`. For endpoint", "  For endpoint")
+      s = swap(s, "see the `opper-multimodal` skill, and ", "see ")
+      s = swap(s, " The modality endpoints below also have scoped discovery lists.", "")
+      # opper-cli
+      s = swap(s, " generating images and video,", "")
+      s = swap(s, "configuring AI code editors, and launching coding", "and configuring AI code editors.")
+      s = swap(s, "  routed through Opper. Use this skill", "  Use this skill")
+      s = swap(s, "`@opperai/cli`, `opper launch`, or", "`@opperai/cli`, or")
+      s = swap(s, "editor configuration, private local key", "editor configuration, or private local key")
+      s = swap(s, "delivery, or agent launch workflows.", "delivery.")
+      s = swap(s, "It also **launches coding agents** (Claude Code, OpenCode, Codex, Hermes, Pi) with their model traffic routed through Opper, **installs bundled skills**, and", "It also **installs bundled skills** and")
+      s = swap(s, " Connecting MCP provides Opper tools; `opper launch` routes the agent\047s own inference through Opper.", "")
+      # opper-mcp
+      s = swap(s, "load `opper-cli` for `opper launch` or `opper-api` for provider-compatible endpoints.", "load `opper-api` for provider-compatible endpoints.")
+      s = swap(s, "For streaming, advanced tool calling, multimodal generation, or realtime, load `opper-api` or `opper-multimodal` and use their actual application integration path.", "For streaming or advanced tool calling, load `opper-api` and use its actual application integration path.")
+      dropped = index(s, "opper-multimodal") || index(s, "opper launch")
+      for (i = 1; i <= ndrop && !dropped; i++) dropped = index(s, drop[i])
+      if (dropped) { if (s !~ /^\|/) drop_blank = 1; next }
+      print s
+    }
+    END { if (section) { print "a section the build drops runs to the end of the file" > "/dev/stderr"; exit 1 } }
+  ' "$1"
+}
+
 # Under the title of each skill whose files use a placeholder.
 KEY_NOTE='> Values such as `YOUR_OPPER_API_KEY` in these examples stand for the user'"'"'s own Opper credentials. In application code, load them from the app'"'"'s configuration or secret store; never write them into source code.'
 add_key_note() {
@@ -176,6 +245,8 @@ add_key_note() {
 while IFS= read -r -d '' f; do
   directory_safe "$f" > "$f.tmp" || { echo "FATAL: $f: the rewrite above failed." >&2; exit 1; }
   mv "$f.tmp" "$f"
+  content_policy "$f" > "$f.tmp" || { echo "FATAL: $f: the rewrite above failed." >&2; exit 1; }
+  mv "$f.tmp" "$f"
 done < <(find "$OUT/skills" -type f -name '*.md' -print0)
 
 for f in "$OUT"/skills/*/SKILL.md; do
@@ -185,10 +256,12 @@ for f in "$OUT"/skills/*/SKILL.md; do
 done
 
 jq '
-  .skills = [.skills[] | "./skills/" + (sub("^\\./"; "") | split("/") | last)]
+  .skills = [$ARGS.positional[] | "./skills/" + .]
   | .icon = "./.claude-plugin/icon.png"
   | del(.version)
-' "$MANIFEST" > "$OUT/.claude-plugin/plugin.json"
+  | .description |= (sub(", the opper CLI, application code"; ", the opper CLI and application code") | sub(", and media, files and realtime voice\\."; "."))
+  | .keywords -= ["multimodal"]
+' "$MANIFEST" --args "${SKILLS[@]##*/}" > "$OUT/.claude-plugin/plugin.json"
 cp .mcp.json "$OUT/.mcp.json"
 cp LICENSE "$OUT/LICENSE"
 cp "$ICON" "$OUT/.claude-plugin/icon.png"
@@ -266,6 +339,12 @@ while IFS= read -r -d '' f; do
     echo "FATAL: $f links to agents.md, which ships as agent-frameworks.md (lines above)." >&2; fail=1
   fi
 done < <(find "$OUT" -type f -name '*.md' -print0)
+
+# The content policy: nothing that generates media or launches an agent.
+if grep -rniE 'opper-multimodal|opper launch|music|sound effect|voice clon|/v3/(images|videos|audio)|(image|video) generate|launch(es|ing)? coding agents?' \
+    --include='*.md' --include='*.json' "$OUT" >&2; then
+  echo "FATAL: the lines above point at media generation or opper launch; extend content_policy." >&2; fail=1
+fi
 [[ $fail -eq 0 ]] || exit 1
 
 echo "Built the Claude plugin into $OUT/ with ${#SKILLS[@]} skills:"
