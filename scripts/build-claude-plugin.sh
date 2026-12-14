@@ -11,12 +11,25 @@
 # pushes that folder to the claude-plugin branch on every push to main, and the
 # directory tracks that branch. Never edit the claude-plugin branch by hand.
 #
+# The directory's Dec 2026 checks also refuse, from an unverified organization,
+# a skill that reads a credential from the user's machine and any file named
+# AGENTS.md or CLAUDE.md (in any case), and warn about text that downloads and
+# runs code. So the copy, and only the copy:
+#   - writes YOUR_OPPER_API_KEY where the skills read $OPPER_API_KEY,
+#     os.environ["OPPER_API_KEY"] or process.env.OPPER_API_KEY (the directory's
+#     own advice for documentation), with a note under each skill's title;
+#   - ships references/agents.md as references/agent-frameworks.md;
+#   - drops the router's live fetch of its sub-skills (they ship in this
+#     plugin) and its `npx skills add` line.
+#
 # What goes in:
-#   .claude-plugin/plugin.json  this repo's, with skills under ./skills/ and a PNG icon
+#   .claude-plugin/plugin.json  this repo's, with skills under ./skills/, the icon
+#                               and a version (the newest skill's date)
+#   .claude-plugin/icon.png     assets/opper-icon.png
 #   skills/<name>/SKILL.md      each skill plugin.json lists, frontmatter cut to
 #                               name + description, version-check block removed
 #   skills/<name>/references/   the skill's reference Markdown
-#   .mcp.json, LICENSE, README.md, assets/opper-icon.png
+#   .mcp.json, LICENSE, README.md
 #
 # Deliberately dumb, like build-site.sh: no eval, no executing repo content,
 # only cp/find/awk/jq.
@@ -38,7 +51,7 @@ for f in "$MANIFEST" .mcp.json LICENSE "$ICON"; do
 done
 
 rm -rf "$OUT"
-mkdir -p "$OUT/.claude-plugin" "$OUT/skills" "$OUT/assets"
+mkdir -p "$OUT/.claude-plugin" "$OUT/skills"
 
 # Frontmatter: keep name: and description: (with their indented continuation
 # lines), drop every other key. Body: drop the local-only version-check block,
@@ -77,13 +90,98 @@ for dir in "${SKILLS[@]}"; do
   fi
 done
 
-jq --arg icon "./$ICON" '
+# The directory refuses a file named AGENTS.md in any case; the links to it are
+# rewritten below.
+find "$OUT/skills" -path '*/references/agents.md' | while IFS= read -r f; do
+  mv "$f" "${f%/agents.md}/agent-frameworks.md"
+done
+
+# Credential reads become the placeholder, the router stops fetching its
+# sub-skills and installing the repo, and links follow the rename above.
+# Literal replacements (index, not regex), so the same in every awk.
+directory_safe() {
+  awk '
+    function swap(s, from, to,    out, i) {
+      out = ""
+      while ((i = index(s, from)) > 0) {
+        out = out substr(s, 1, i - 1) to
+        s = substr(s, i + length(from))
+      }
+      return out s
+    }
+    /^test -n "\$OPPER_API_KEY"/ { drop_blank = 1; next }
+    /^\*\*Sub-skill fetch/ { skip_block = 1; fences = 0; next }
+    /^If the skill is already installed locally/ { drop_blank = 1; next }
+    /^Install everything locally:/ { skip_block = 1; fences = 0; next }
+    skip_block {
+      if ($0 ~ /^```/ && ++fences == 2) { skip_block = 0; drop_blank = 1 }
+      next
+    }
+    drop_blank && $0 == "" { drop_blank = 0; next }
+    {
+      drop_blank = 0
+      s = $0
+      s = swap(s, "{os.environ[\047OPPER_API_KEY\047]}", "YOUR_OPPER_API_KEY")
+      s = swap(s, "os.environ[\"OPPER_API_KEY\"]", "\"YOUR_OPPER_API_KEY\"")
+      s = swap(s, "os.environ[\047OPPER_API_KEY\047]", "\"YOUR_OPPER_API_KEY\"")
+      s = swap(s, "process.env.OPPER_API_KEY", "\"YOUR_OPPER_API_KEY\"")
+      s = swap(s, "${OPPER_API_KEY}", "YOUR_OPPER_API_KEY")
+      s = swap(s, "$OPPER_API_KEY", "YOUR_OPPER_API_KEY")
+      s = swap(s, "Fetch the chosen sub-skill verbatim and follow it.", "Load the chosen sub-skill and follow it; the sub-skills ship in this plugin.")
+      s = swap(s, "references/agents.md", "references/agent-frameworks.md")
+      s = swap(s, "[agents.md](agents.md)", "[agent-frameworks.md](agent-frameworks.md)")
+      print s
+    }
+  ' "$1"
+}
+
+# Under the title of each skill whose files use the placeholder.
+KEY_NOTE='> `YOUR_OPPER_API_KEY` in these examples stands for the user'"'"'s Opper API key. In application code, load the key from the app'"'"'s configuration or secret store; never write it into source code.'
+add_key_note() {
+  awk -v note="$KEY_NOTE" '
+    NR == 1 && /^---$/ { fm = 1; print; next }
+    fm && /^---$/ { fm = 0; print; next }
+    !fm && !done && /^# / { print; print ""; print note; done = 1; next }
+    { print }
+  ' "$1"
+}
+
+while IFS= read -r -d '' f; do
+  directory_safe "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+done < <(find "$OUT/skills" -type f -name '*.md' -print0)
+
+for f in "$OUT"/skills/*/SKILL.md; do
+  if grep -rq 'YOUR_OPPER_API_KEY' "$(dirname "$f")"; then
+    add_key_note "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  fi
+done
+
+# Version: the newest bundled skill's metadata.version (a date), as semver, so
+# it moves whenever a skill does. Same parsing as scripts/skill-version.sh,
+# inlined so this script runs nothing else from the repo.
+VERSION="$(
+  for dir in "${SKILLS[@]}"; do
+    awk '
+      NR == 1 && /^---$/ { fm = 1; next }
+      fm && /^---$/ { exit }
+      fm && /^metadata:[[:space:]]*$/ { in_meta = 1; next }
+      fm && in_meta && !/^  / { in_meta = 0 }
+      fm && in_meta && /^  version:/ {
+        sub(/^  version:[[:space:]]*/, ""); gsub(/["\047]/, ""); print; exit
+      }
+    ' "$dir/SKILL.md"
+  done | sort | tail -n 1 | awk -F- 'NF == 3 { printf "%d.%d.%d", $1, $2, $3 }'
+)"
+[[ -n "$VERSION" ]] || { echo "FATAL: no skill has a YYYY-MM-DD metadata.version." >&2; exit 1; }
+
+jq --arg version "$VERSION" '
   .skills = [.skills[] | "./skills/" + (sub("^\\./"; "") | split("/") | last)]
-  | .icon = $icon
+  | .version = $version
+  | .icon = "./.claude-plugin/icon.png"
 ' "$MANIFEST" > "$OUT/.claude-plugin/plugin.json"
 cp .mcp.json "$OUT/.mcp.json"
 cp LICENSE "$OUT/LICENSE"
-cp "$ICON" "$OUT/$ICON"
+cp "$ICON" "$OUT/.claude-plugin/icon.png"
 
 skill_list="$(printf '`%s`, ' "${SKILLS[@]##*/}")"
 {
@@ -132,6 +230,26 @@ for f in "$OUT"/skills/*/SKILL.md; do
     echo "FATAL: $f still has a version-check block." >&2; fail=1
   fi
 done
+
+# The checks directory_safe exists for. If one fails, a skill changed the text
+# it matches: update directory_safe, not the check.
+while IFS= read -r -d '' f; do
+  case "$(basename "$f" | tr '[:upper:]' '[:lower:]')" in
+    agents.md|claude.md|claude.local.md)
+      echo "FATAL: $f has a name the directory refuses." >&2; fail=1 ;;
+  esac
+  # Every OPPER_API_KEY left must be the placeholder or the name in backticks.
+  if awk '{ gsub(/YOUR_OPPER_API_KEY|`OPPER_API_KEY`/, "") } /OPPER_API_KEY/ { found = 1 } END { exit !found }' "$f"; then
+    echo "FATAL: $f still reads OPPER_API_KEY:" >&2
+    grep -n 'OPPER_API_KEY' "$f" | grep -v 'YOUR_OPPER_API_KEY' >&2; fail=1
+  fi
+  if grep -nE 'curl[^`]*(skills\.opper\.ai|raw\.githubusercontent\.com/opper-ai)|npx skills add' "$f" >&2; then
+    echo "FATAL: $f still fetches skills or installs the repo (lines above)." >&2; fail=1
+  fi
+  if grep -nE 'references/agents\.md|\]\(agents\.md\)' "$f" >&2; then
+    echo "FATAL: $f links to agents.md, which ships as agent-frameworks.md (lines above)." >&2; fail=1
+  fi
+done < <(find "$OUT" -type f -name '*.md' -print0)
 [[ $fail -eq 0 ]] || exit 1
 
 echo "Built the Claude plugin into $OUT/ with ${#SKILLS[@]} skills:"
