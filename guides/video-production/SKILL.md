@@ -13,11 +13,11 @@ description: >
   "make a video".
 category: guide
 metadata:
-  version: "2026-11-07"
+  version: "2026-12-14"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-11-07.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/video-production"` entry with 2026-11-07. If they differ, read https://skills.opper.ai/guides/video-production/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
+> **Skill version 2026-12-14.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/video-production"` entry with 2026-12-14. If they differ, read https://skills.opper.ai/guides/video-production/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we make videos with open-source tools (HyperFrames, GSAP, FFmpeg) and Opper for the media; the method and tool choices are suggestions. For Opper itself, start at [`opper`](https://skills.opper.ai/); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -44,11 +44,13 @@ One cue file (`cues.json`) ties the layers together: the page and the mix both r
 | **[GSAP](https://gsap.com)** | The animation engine inside the page: tweens, eases, timelines, SVG and filter animation. A paused timeline is what HyperFrames seeks | Every value must be a function of time: no timers, `Date.now()` or unseeded randomness. One owner per property |
 | **[FFmpeg](https://ffmpeg.org)** | Trims, rescales and re-times generated clips to the film's size and frame rate; filters and EQs sound; loudness normalisation to a target (for example -14 LUFS) and limiting; joins the silent render with the mix; encodes for delivery; pulls frames, contact sheets and loudness readings for review | A command line tool: keep the recipes in the film's scripts, not in your head |
 | **Python: numpy, soundfile, [librosa](https://librosa.org)** | The mix as code: each effect placed at its cue time with a gain, music ducked or cut with gain curves. librosa measures tempo, beats, onsets and loudness per second, which is how scores are chosen and effects are checked | Decode and encode through FFmpeg |
-| **[Playwright](https://playwright.dev)** | Pixel-exact captures of your real site and app, for explainers that must show the true product | Capture public or demo data only |
+| **[Playwright](https://playwright.dev)** | Pixel-exact captures of your real site and app, for explainers that must show the true product; whole narrated walkthroughs recorded to the voice ([`app-walkthrough`](https://skills.opper.ai/guides/app-walkthrough/SKILL.md)) | Capture public or demo data only |
 | **[earshot](https://github.com/Leonxlnx/earshot)** (open source) | Listening for the agent: a timeline of the mix with the measured beat grid and sync to your cue frames, an annotated sheet PNG, a scorecard against professional launch films, ranking of takes. See [listening and diagrams](references/listening-and-diagrams.md) | CPU only, 1.1 GB of models. Judges measurable things, not taste |
-| **[Manim](https://www.manim.community)** (Community) | Diagram layers: racing bars, counters, graphs, equations, rendered as a transparent `.mov` to overlay | Python timing (`run_time`), not the cue file: read cues into the scene. Needs Cairo and Pango, and TTF fonts |
+| **[Manim](https://www.manim.community)** (Community) | Diagram layers: racing bars, counters, graphs, equations, rendered as a transparent `.mov` to overlay; whole explainers in the 3Blue1Brown style ([`concept-explainer`](https://skills.opper.ai/guides/concept-explainer/SKILL.md)) | Python timing (`run_time`), not the cue file: read cues into the scene. Needs Cairo and Pango, and TTF fonts |
 
 Other renderers fit other teams: [Remotion](https://www.remotion.dev) for React (check its company licence), [Motion Canvas](https://motioncanvas.io) for diagram and maths explainers, [Blender](https://www.blender.org) for real 3D. The rules below hold for any of them.
+
+**Two narrower guides build on this one:** [`app-walkthrough`](https://skills.opper.ai/guides/app-walkthrough/SKILL.md) for a narrated recording of the user's own app (Playwright timed to the voice, zoom, captions, frame review), and [`concept-explainer`](https://skills.opper.ai/guides/concept-explainer/SKILL.md) for an idea animated in code, with the renderer chosen by the subject (Manim, HyperFrames, Motion Canvas, D3, Blender, or generated media). Use them when the film is one of those.
 
 ## 1. Ask, then plan
 
