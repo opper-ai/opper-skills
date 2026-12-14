@@ -35,7 +35,7 @@ Each recipe is one skill, so each is its own command and can be installed alone.
 
 | Skill | What you get |
 |---|---|
-| [`opper-media`](./media/opper-media/) | **Start here.** Single requests (an image, an edit, a clip, a voice line, a transcript, a cover) and which recipe fits a bigger piece |
+| [`opper-media`](./media/opper-media/) | **Start here.** Single requests (an image, an edit, a clip, a voice line, a piece of music, a sound effect, a transcript, a cover) and which recipe fits a bigger piece |
 | [`product-ad`](./media/product-ad/) | A product video ad from a photo, a description or a product page: several shots in one clip, with action and sound |
 | [`product-photos`](./media/product-photos/) | A set of product stills from one photo, several or a description: three by default (clean, in use, detail) |
 | [`creator-ad`](./media/creator-ad/) | An ad of a presenter talking to camera about a product: one clip with action, sound and speech, or an avatar take that keeps an exact voice file |
