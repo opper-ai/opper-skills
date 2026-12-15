@@ -8,7 +8,7 @@ description: >
   characters use series-episode.
 category: media
 metadata:
-  version: "2026-12-14"
+  version: "2026-12-15"
 ---
 
 # Narrated explainer
