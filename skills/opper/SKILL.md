@@ -6,10 +6,10 @@ description: >
   "set up Opper", "try Opper", "build with Opper", "migrate to Opper", or
   "help me with Opper". Explore context and route to opper-mcp for
   agent-assisted setup, platform operations, and model tests; opper-cli for
-  explicit CLI and shell workflows or launching coding agents through Opper;
+  explicit CLI and shell workflows;
   opper-api for application code (the OpenAI, Anthropic or Google SDKs and
-  agent frameworks on the compat endpoints), raw HTTP, and platform concepts;
-  or opper-multimodal for media, files, and realtime voice. Own setup, verification, and follow-up.
+  agent frameworks on the compat endpoints), raw HTTP, and platform concepts.
+  Own setup, verification, and follow-up.
 ---
 
 # Opper
@@ -67,12 +67,10 @@ Cross-reference findings against this decision table:
 | Project files exist, no LLM imports | **New integration in existing app** | Compat chat; structured output via `response_format` |
 | `opperai` already in deps | **Existing Opper integration** — likely debug or extend | The `opperai` SDK is no longer developed; answer the question, then offer the move to their provider SDK on `/v3/compat` |
 | OpenAI / Anthropic / Google / OpenRouter imports, no Opper | **Migration candidate** | `/v3/compat` — drop-in, zero code change |
-| User mentions image / audio / music / sound effect / video / OCR generation, or files | (any lane) | **Multimodal endpoints** → load `opper-multimodal` (`/v3/images`, `/v3/audio/*`, `/v3/videos`, `/v3/ocr`, `/v3/files`) |
-| User mentions voice / two-way audio | (any lane) | **Realtime** → load `opper-multimodal` (`wss://api.opper.ai/v3/realtime`) |
 | User wants their agent to set up/manage Opper or test models | (any lane) | **MCP** → load `opper-mcp` |
-| User explicitly wants CLI/shell workflows or to route their coding agent's own inference through Opper | (any lane) | **CLI** (`opper login`, `opper launch`) |
+| User explicitly wants CLI/shell workflows | (any lane) | **CLI** (`opper login`) |
 
-If two lanes are genuinely plausible, ask **one** question — never a menu of four. Example: *"Are you building a text/chat feature, or generating media (image / audio / video)?"*
+If two lanes are genuinely plausible, ask **one** question — never a menu of four.
 
 ---
 
@@ -93,13 +91,10 @@ Lead with one sentence: what you found + what you'd do next. Never an open-ended
 | MCP / platform operations | *"I'd use the Opper MCP server to inspect your project and carry out [task], then verify the result. Sound good?"* |
 | Existing Opper integration | Skip the proposal — read the existing code and answer the user's actual question. If it uses the `opperai` SDK, say once that Opper no longer develops it and offer to move it to the OpenAI / Anthropic / Google SDK on `/v3/compat` (`opper-api`, `references/migration.md`). |
 | Migration | *"You're using [OpenAI/Anthropic/Google]. Opper exposes a drop-in compat endpoint — point your existing SDK at `https://api.opper.ai/v3/compat` and your code keeps working. Want me to do that swap first, then we can explore native features?"* |
-| Media (image / audio / music / sound effects / video / OCR) | *"For generating [images/audio/music/sound effects/video] you'd use Opper's dedicated media endpoints (`/v3/images`, `/v3/audio/*`, `/v3/videos`, `/v3/ocr`). I'll load the `opper-multimodal` skill and we'll make one call, then inspect the result + trace. Sound good?"* |
-| Realtime | *"For voice/realtime, Opper exposes `wss://api.opper.ai/v3/realtime` (covered by the `opper-multimodal` skill). I'd suggest following [docs.opper.ai/build/realtime/quickstart](https://docs.opper.ai/build/realtime/quickstart). Sound good?"* |
-| CLI / route a coding agent | *"I'd suggest `opper login` followed by `opper launch <agent>` to route your coding agent's inference through Opper. Want to set that up?"* |
 
 ### MCP is the front door for agents; compat is the application path
 
-When the user has no strong preference, connect the Opper MCP server using the live [connection instructions](https://opper.ai/mcp), then select a project and inspect model access. For a quick model test, use MCP's `call_model` with a runtime key ID; no raw secret needs to enter the conversation. For an application, follow `opper-mcp`'s private local key delivery, then make the **first application call against a compat endpoint** at `https://api.opper.ai/v3/compat` via curl or their existing provider SDK. Verify that actual application path even if an MCP model test already passed. Keep the CLI for explicit shell workflows, private file delivery, editor configuration, and `opper launch`.
+When the user has no strong preference, connect the Opper MCP server using the live [connection instructions](https://opper.ai/mcp), then select a project and inspect model access. For a quick model test, use MCP's `call_model` with a runtime key ID; no raw secret needs to enter the conversation. For an application, follow `opper-mcp`'s private local key delivery, then make the **first application call against a compat endpoint** at `https://api.opper.ai/v3/compat` via curl or their existing provider SDK. Verify that actual application path even if an MCP model test already passed. Keep the CLI for explicit shell workflows and private file delivery.
 
 **Opper has no SDK of its own for new code.** From Python, TypeScript or any other language, use the provider SDK the user already knows (OpenAI, Anthropic, Google Gen AI) or their agent framework, with the base URL `https://api.opper.ai/v3/compat` and the Opper key. Don't suggest the `opperai` packages; Opper no longer develops them.
 
@@ -129,9 +124,7 @@ A setup isn't done until the user has seen it work. Run the **minimal** example 
 | MCP model test | `call_model` returns the expected text/structured output; `get_usage` confirms cost; inspect retained traces when available |
 | CLI | `opper whoami` returns an active slot; `opper models list` prints the live model roster |
 | Compat (curl or any SDK) | A chat completion returns 200 from `api.opper.ai/v3/compat`; structured output validates via `response_format`; the call appears under **Logs** at [platform.opper.ai](https://platform.opper.ai) (inputs, outputs and the trace tree only with tracing on) |
-| Media (`opper-multimodal`) | `POST /v3/images` returns an image inline; `POST /v3/videos` returns `202` + a `status_url` that resolves to a download URL |
 | Agent (any framework, or a tool loop on compat) | The run returns a final answer after at least one tool call; each model call shows as its own row under **Logs** at [platform.opper.ai](https://platform.opper.ai) (inputs, outputs and the trace tree only with tracing on) |
-| Realtime (`opper-multimodal`) | WebSocket connects; first server message is `{"type": "session.started", "session_id": ...}` |
 
 **If it doesn't work, read the actual error** — don't guess. Common causes:
 
@@ -157,7 +150,6 @@ Once something works, suggest **one** natural next step — don't dump the whole
 | Quality regressions | **Checks (score)** plus traces: find low-scoring calls and inspect what they saw | [control-plane/trace](https://docs.opper.ai/control-plane/trace) |
 | Any working integration, agent needs platform access | Connect MCP to inspect usage/traces and manage the project through discovered tools | [MCP connection instructions](https://opper.ai/mcp) |
 | Any working integration | See every call under **Logs** at [platform.opper.ai](https://platform.opper.ai); turn tracing on with a data retention rule to keep inputs, outputs and the trace tree | [control-plane/logs](https://docs.opper.ai/control-plane/logs) |
-| User wants their coding agent's own inference routed through Opper | `opper launch claude` (or `codex` / `opencode`) to route their coding agent through Opper | — |
 | Migrated from OpenAI/Anthropic | Stay on the provider SDK — add `response_format` for structured output and the `X-Opper-Name` header for named tracing; build agents with their framework on compat (`opper-api` skill, `references/agent-frameworks.md`) | — |
 
 
@@ -170,9 +162,8 @@ Once something works, suggest **one** natural next step — don't dump the whole
 | Skill | When to load |
 |---|---|
 | `opper-mcp` | Agent-assisted setup, platform operations, model tests, private application key delivery |
-| `opper-cli` | Terminal: login, traces, usage, models, `opper launch` |
+| `opper-cli` | Terminal: login, traces, usage, models |
 | `opper-api` | Application code on the OpenAI / Anthropic / Google SDKs or an agent framework via `/v3/compat`, raw HTTP, gateway concepts, structured output, server-side tools, building agents, migration |
-| `opper-multimodal` | Media generation (images, speech, transcription, music, sound effects, video, OCR), files, vision/PDF input, realtime voice |
 
 ---
 
@@ -198,11 +189,9 @@ Use these terms exactly — they're proper nouns in Opper's universe. All define
 | Surface | Use when | Endpoint |
 |---|---|---|
 | **Compat endpoints** ⭐ | Text generation, chat, multi-turn, tools, structured output — **the recommended starting point**; drop-in for OpenAI / Anthropic / Google SDKs | `/v3/compat/...` |
-| **Multimodality** *(`opper-multimodal`)* | Generate or edit images, speech, transcripts, music, sound effects, video; OCR; store/reuse files | `/v3/images`, `/v3/audio/*`, `/v3/videos`, `/v3/ocr`, `/v3/files` |
-| **Realtime** *(`opper-multimodal`)* | Two-way voice / audio over WebSocket | `wss://api.opper.ai/v3/realtime` |
 | **Roundtable** | One prompt to several models, consolidated or compared | `/v3/roundtable` |
 
-Structured output is a parameter (`response_format`), not a separate surface. The `opperai` SDK's `opper.call(...)` and the CLI's `opper call` wrap the **legacy `/call` surface, which is being sunset** — don't point users at them; migrate existing users to compat (mapping in the `opper-api` skill's `references/migration.md`). You can mix surfaces in one app — e.g. compat chat for the conversation, a media endpoint for an image, realtime for voice.
+Structured output is a parameter (`response_format`), not a separate surface. The `opperai` SDK's `opper.call(...)` and the CLI's `opper call` wrap the **legacy `/call` surface, which is being sunset** — don't point users at them; migrate existing users to compat (mapping in the `opper-api` skill's `references/migration.md`).
 
 **Control Plane: Rules** for every model call, set for the organization and tightened per project (a project can never loosen what the organization allows; routing is the exception, where a project order replaces the organization's). Rules are a Control Plane plan feature. Use these names with users; the Management API groups them into rule kinds (`comply`, `guard`, `observe`, `route`):
 
@@ -214,7 +203,7 @@ Structured output is a parameter (`response_format`), not a separate surface. Th
 | **Checks** | Flag, redact or block content during the call; score answer quality after it. Fast checks (a decision model, about 0.2 s) flag or block; LLM checks can also redact. A check runs on Opper's recommended models, or on a model you pick plus fallbacks (`models`), each admitted by your model access rules | `guard`, `observe` (score) |
 | **Routing** | Provider order for pooled models: round robin by default, or cheapest, fastest, highest throughput or weighted | `route` (pool order) |
 
-Model access covers every model type (text, embeddings, image, speech, transcription, video, OCR, realtime, rerank); spend limits also cover image, speech and video generation; checks apply to LLM calls. **Traces** show what each call saw, which rules fired and which model answered.
+Model access covers every model type; checks apply to LLM calls. **Traces** show what each call saw, which rules fired and which model answered.
 
 **Zero data retention for a whole organization** (what the dashboard's Zero data retention preset sets) is two rules: a retention rule `{"type": "retention", "retention_days": 0}`, and an allowlist rule whose `allowlist.handling` is `{"training": ["no", "opt_in"], "logging": ["none"], "max_retention_days": 0}` (No training, No logging, No stored moderation). Add `"moderation": ["none"]` (No provider moderation) only once the provider agreement is signed.
 
@@ -229,7 +218,6 @@ Model access covers every model type (text, embeddings, image, speech, transcrip
 | Gateway | https://docs.opper.ai/overview/gateway |
 | Control Plane | https://docs.opper.ai/control-plane/overview |
 | Build / quickstarts | https://docs.opper.ai/build/overview |
-| Realtime quickstart | https://docs.opper.ai/build/realtime/quickstart |
 | **Model catalog (humans)** | https://opper.ai/models — browsable, link this when talking to the user about model choices |
 | **Models API (code)** | https://api.opper.ai/v3/models — programmatic discovery; never hardcode lists |
 | OpenAPI spec | https://api.opper.ai/v3/openapi.yaml — endpoint signatures and payload shapes live here |

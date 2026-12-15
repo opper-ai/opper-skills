@@ -5,8 +5,8 @@ description: >
   set up projects and runtime keys, manage Control Plane rules, inspect usage
   and traces, or test models with real inference through MCP. Prefer this
   skill for agent-assisted Opper setup and platform operations. Use opper-cli
-  for explicit CLI or shell workflows and launching an agent's own inference
-  through Opper; use opper-api for application integration.
+  for explicit CLI or shell workflows; use opper-api for application
+  integration.
 ---
 
 > Sub-skill of [`opper`](https://skills.opper.ai/) — start there for discovery and setup guidance.
@@ -17,8 +17,6 @@ description: >
 The Opper MCP server gives your coding agent tools to operate Opper on your behalf. **Start with the live [connection instructions](https://opper.ai/mcp)** and your client's native MCP configuration. The connected server's instructions, tool descriptions, and input schemas are the source of truth; discover them rather than inventing tool names or arguments.
 
 Use **`https://api.opper.ai/mcp`** for the remote HTTP account server with native OAuth. Default client setup needs only this URL, without a pasted API key or explicit scope list; the user selects permissions in Opper. **`https://docs.opper.ai/mcp`** is a separate documentation-only server and does not manage an account or run inference.
-
-Connecting MCP gives an agent Opper tools. Routing the agent's own model traffic through Opper is a separate workflow: load `opper-cli` for `opper launch` or `opper-api` for provider-compatible endpoints.
 
 ## Connect and select context
 
@@ -38,7 +36,7 @@ Use `get_guide` for current workflows: `getting_started`, `connect_app`, `struct
 4. Confirm the actual response. For typed output, fetch `get_guide` with topic `structured_output`, use `json_object` or `json_schema` as documented, and validate the returned content against the intended shape. Compare models by repeating the same prompt with selected catalog IDs, bounded by the requested test scope and budget; do not start an open-ended benchmark.
 5. Inspect costs with `get_usage`. Use `list_traces` / `get_trace` when the project retains traces; zero-retention calls still appear in usage. Read errors before retrying and distinguish policy denial from provider or inference failure.
 
-For streaming, advanced tool calling, multimodal generation, or realtime, load `opper-api` or `opper-multimodal` and use their actual application integration path.
+For streaming or advanced tool calling, load `opper-api` and use its actual application integration path.
 
 ## Deliver a key to a local application privately
 

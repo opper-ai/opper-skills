@@ -1,7 +1,7 @@
 {
   "name": "opper",
   "displayName": "Opper",
-  "description": "Agent Skills for building on Opper, the EU-hosted AI gateway: connecting an agent through MCP, the opper CLI, application code on the OpenAI, Anthropic and Google SDKs through the compat endpoints, and media, files and realtime voice.",
+  "description": "Agent Skills for building on Opper, the EU-hosted AI gateway: connecting an agent through MCP, the opper CLI and application code on the OpenAI, Anthropic and Google SDKs through the compat endpoints.",
   "author": {
     "name": "Opper",
     "url": "https://opper.ai"
@@ -16,15 +16,13 @@
     "mcp",
     "cli",
     "openai-compatible",
-    "multimodal",
     "agents"
   ],
   "skills": [
     "./skills/opper",
     "./skills/opper-api",
     "./skills/opper-cli",
-    "./skills/opper-mcp",
-    "./skills/opper-multimodal"
+    "./skills/opper-mcp"
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.opper.ai",

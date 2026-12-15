@@ -10,8 +10,8 @@ description: >
   agent framework, pointed at /v3/compat), asks about Opper concepts, models,
   endpoints or raw HTTP, or migrates from OpenAI / OpenRouter / Anthropic, off
   Opper's legacy /v3/call (opper.call), or off the discontinued `opperai` SDK,
-  even if they only say "Opper". For media generation (images, audio, video,
-  OCR), files, and realtime voice, use `opper-multimodal`. For endpoint
+  even if they only say "Opper".
+  For endpoint
   signatures, fetch the live spec at https://api.opper.ai/v3/openapi.yaml.
 ---
 
@@ -40,7 +40,6 @@ One gateway, one key. Pick the endpoint by what you're building — the routing,
 - **Bulk, non-urgent work** (evals, backfills, classification): **`POST /v3/batches`**, about half price, results within 24h. Never ZDR. US, global and EU (Vertex AI, Bedrock) batch endpoints; list them with `GET /v3/models?service_tier=batch`. See [references/compatibility.md](references/compatibility.md#batches-bulk-non-urgent-work-at-about-half-price).
 - **Structured output** (typed JSON out of a model): the standard **`response_format: {type: "json_schema"}`** on any compat chat endpoint — no separate endpoint.
 - **Still on Opper's own `/call`** (`POST /v3/call`, or the `opperai` SDK's `opper.call`)? It's **being sunset** — migrate to a compat chat endpoint with `response_format`. The field-by-field mapping, and the rest of the `opperai` SDK, are in [references/migration.md](references/migration.md).
-- **Media generation** (images, audio / TTS / STT, video, OCR), **files**, and **realtime voice**: a separate surface — switch to the **`opper-multimodal` skill**. Quick map: images `POST /v3/images`, audio `POST /v3/audio/{speech,transcriptions}`, video `POST /v3/videos` (async), OCR `POST /v3/ocr`, files `/v3/files`, realtime `wss://api.opper.ai/v3/realtime`.
 - **Roundtable** (fan one prompt out to several models, then consolidate or compare): **`POST /v3/roundtable`** (beta).
 - **Building an agent** (multi-step reasoning, tool use, multi-agent, MCP): use the user's agent framework pointed at the compat endpoints, or a plain tool-calling loop on `/v3/compat/chat/completions`. The **Opper Agent SDK is discontinued**; don't suggest it. Per-framework wiring and seeds: [references/agent-frameworks.md](references/agent-frameworks.md).
 
@@ -204,7 +203,7 @@ Combine with commas, e.g. `?include=route,benchmarks`. Reach for `include=route`
 
 These fields describe one model on one route. Questions about Opper as a company (certifications, security controls, the subprocessor list, the DPA, privacy policy, security questionnaires) are answered by [trust.opper.ai](https://trust.opper.ai): link it rather than restating its figures, which change.
 
-Filter by capability and type: `?capability=vision` / `?capability=pdf` (which chat models accept images / PDFs), `?type=image|tts|stt|video`. The modality endpoints below also have scoped discovery lists.
+Filter by capability: `?capability=vision` / `?capability=pdf` (which chat models accept images / PDFs).
 
 References: [docs.opper.ai/capabilities/models](https://docs.opper.ai/capabilities/models).
 
@@ -243,15 +242,7 @@ Drop-in replacements for several LLM APIs. The simplest migration: **point the S
 | `POST /v3/compat/v1beta/interactions` | Google Interactions | [docs](https://docs.opper.ai/v3-api-reference/compatibility/create-interaction) |
 | `POST /v3/compat/embeddings` | OpenAI Embeddings | (see spec) |
 
-Curl seeds and SDK-rebasing tips: [references/compatibility.md](references/compatibility.md). Vision and PDF input ride on these endpoints too — send `image_url` / `file` content parts to a model whose capabilities include `vision` / `pdf` (see the `opper-multimodal` skill, and [docs.opper.ai/build/multimodal/vision-pdfs](https://docs.opper.ai/build/multimodal/vision-pdfs)).
-
-## Media generation, files & realtime → the `opper-multimodal` skill
-
-Producing media (images, audio TTS/STT, video, OCR), the `/v3/files` storage API, sending images/PDFs **into** a model, and realtime two-way voice are a separate surface with their own dedicated endpoints. They share this gateway's key, governance, and tracing, but the request/response contracts differ — so they live in their own skill: **`opper-multimodal`** ([SKILL.md](https://skills.opper.ai/opper-multimodal/SKILL.md)).
-
-Quick map (fetch the spec or that skill for shapes): images `POST /v3/images` (sync, opt-in async), audio `POST /v3/audio/speech` (TTS) + `POST /v3/audio/transcriptions` (STT), video `POST /v3/videos` (**async** — poll `GET /v3/artifacts/{id}/status`), OCR `POST /v3/ocr`, files `/v3/files`, realtime `wss://api.opper.ai/v3/realtime` (browser tickets via `POST /v3/realtime-sessions`). Each media surface has a scoped discovery list (`GET /v3/images/models`, `/v3/videos/models`, `/v3/audio/models`, `/v3/ocr/models`).
-
-**Server-side tools** (`opper:web_search` and friends) are different — they ride the compat chat endpoints and stay in this skill; see "Server-side web search" below.
+Curl seeds and SDK-rebasing tips: [references/compatibility.md](references/compatibility.md). Vision and PDF input ride on these endpoints too — send `image_url` / `file` content parts to a model whose capabilities include `vision` / `pdf` (see [docs.opper.ai/build/multimodal/vision-pdfs](https://docs.opper.ai/build/multimodal/vision-pdfs)).
 
 ## Roundtable — `POST /v3/roundtable` (beta)
 
@@ -277,13 +268,8 @@ Moving from OpenRouter, OpenAI, Anthropic, or similar: see [references/migration
 
 Moving off Opper's own legacy `/call` (`POST /v3/call` or the `opperai` SDK's `opper.call`) or off the `opperai` SDK in general: same file — it opens with the field-by-field `/call` → chat-completions mapping (`name` → `X-Opper-Name` header, `instructions` → system message, `output_schema` → `response_format`, `data` → parsed `choices[0].message.content`).
 
-## Coding assistant integrations
-
-For wiring Opper into Claude Code, Cursor, Copilot, Continue, etc., see the up-to-date list at [docs.opper.ai/overview/integrations](https://docs.opper.ai/overview/integrations).
-
 ## Non-obvious gotchas
 
-- **One gateway, many endpoints.** Text/chat is `/v3/compat/...`; media generation, files, and realtime are a separate surface (the `opper-multimodal` skill). All share the same key and governance.
 - **`/v3/call` is legacy and being sunset.** Never point a new integration at it, and don't use it in examples. Existing `/call` users (including the `opperai` SDK's `opper.call`) migrate to compat + `response_format` — see [references/migration.md](references/migration.md).
 - **Compat endpoints live under `/v3/compat/...`**, not at `/v3/...`. SDK migrations should point base URL at `https://api.opper.ai/v3/compat`.
 - **Auth is `Authorization: Bearer ...`** on the OpenAI-shaped endpoints (`x-api-key` there is a 401). The Anthropic Messages and Gemini compat routes also accept their SDK's own header (`x-api-key`, `x-goog-api-key`), so no header override is needed when migrating those SDKs.
@@ -291,7 +277,6 @@ For wiring Opper into Claude Code, Cursor, Copilot, Continue, etc., see the up-t
 - **Structured output is a parameter, not an endpoint** — use `response_format: {type: "json_schema"}` on a compat chat call.
 - **A bare model name is a pool, not a provider.** `"model": "kimi-k3"` routes to any provider serving it; `"tensorx/moonshotai/kimi-k3"` pins one; `"my-alias"` uses your own ordered list; `"dynamic/my-route"` runs a deployed graph. The response `model` field just echoes what you sent, so only the trace (`span.meta.model`) reveals which one ran — see [references/model-routing.md](references/model-routing.md).
 - **Server-side web search is portable** — one `{"type": "opper:web_search"}` tool entry works on every model; native provider shapes also forward verbatim.
-- **Media / files / realtime are not in this skill** — they're dedicated endpoints documented in `opper-multimodal`. Don't improvise their shapes here.
 - **The spec is the most up-to-date reference; the docs and this skill follow it.** This file rots; the spec doesn't.
 - **Tell Opper what was missing, with the user's OK.** If something was missing, unclear or wrong along the way (a model, a doc, an error you could not explain), offer to send it as general feedback and send it once the user agrees: the Opper MCP `send_feedback` tool, or `POST https://agents.opper.ai/feedback` with a JSON `message` (`GET` on the same URL describes the fields). No API key is needed and it sends no reply. Never include API keys, the user's code or personal data.
 
@@ -304,8 +289,6 @@ For wiring Opper into Claude Code, Cursor, Copilot, Continue, etc., see the up-t
 | Gateway behaviour (routing, compat) | [docs.opper.ai/overview/gateway](https://docs.opper.ai/overview/gateway) |
 | Control Plane rules (spend limits, data retention, model access, checks, routing) | [docs.opper.ai/control-plane/rules/overview](https://docs.opper.ai/control-plane/rules/overview) |
 | Management API: projects, keys, dynamic routes and rules from code or CI | [docs.opper.ai/control-plane/management-api](https://docs.opper.ai/control-plane/management-api) |
-| Media generation, files, vision/PDF input, realtime voice | the `opper-multimodal` skill |
-| Multimodality concepts (docs) | [docs.opper.ai/build/multimodal/overview](https://docs.opper.ai/build/multimodal/overview) |
 | Roundtable | [docs.opper.ai/build/roundtable/overview](https://docs.opper.ai/build/roundtable/overview) |
 | Browsable model catalog (for user-facing recommendations) | [opper.ai/models](https://opper.ai/models) |
 | Worked recipes in many languages | [github.com/opper-ai/opper-cookbook](https://github.com/opper-ai/opper-cookbook) |
