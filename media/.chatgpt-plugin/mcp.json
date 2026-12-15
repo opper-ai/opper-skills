@@ -6,7 +6,12 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth"
+            "type": "oauth",
+            "authorizationUrl": "https://api.opper.ai/mcp/oauth/authorize",
+            "tokenUrl": "https://api.opper.ai/mcp/oauth/token",
+            "client": {
+              "mode": "cimd"
+            }
           }
         }
       }
