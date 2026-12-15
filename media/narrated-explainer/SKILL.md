@@ -8,7 +8,7 @@ description: >
   characters use series-episode.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-15.2"
 ---
 
 # Narrated explainer
@@ -18,8 +18,6 @@ A narrated explainer or product walkthrough: a brief, a script, a voice and matc
 **Not for:** a talking presenter (`creator-ad`), or voice alone (`voiceover`).
 
 The Opper Media tools make every part: no shell, no code, no API key. An agent that can run commands also joins them (step 7). Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
-
-An agent that can run commands and has access to the app, or to the machine it runs on, records a real walkthrough with the `app-walkthrough` guide, or animates an idea in code with the `concept-explainer` guide, instead of this recipe.
 
 ## Inputs
 
