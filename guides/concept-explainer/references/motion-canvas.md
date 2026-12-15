@@ -9,6 +9,8 @@ that rearranges itself step by step, in a talk-like style.
 
 ## Setup
 
+Install only after a yes: [asking first](../SKILL.md#what-it-needs-and-asking-first).
+
 ```bash
 npm init @motion-canvas@latest     # scaffolds a project with the editor; npm start opens it in the browser
 ```

@@ -47,7 +47,7 @@ for arg in "$@"; do
   awk -v name="$skill" -v ver="$next" -v with_block="$block" '
     function block() {
       print "<!-- version-check: removed from the copy served at skills.opper.ai -->"
-      print "> **Skill version " ver ".** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `\"" name "\"` entry with " ver ". If they differ, read https://skills.opper.ai/" name "/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy."
+      print "> **Skill version " ver ".** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `\"" name "\"` entry with " ver ". If they differ, read https://skills.opper.ai/" name "/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy."
       print "<!-- /version-check -->"
     }
     # Frontmatter: set metadata.version, adding the metadata map if missing.

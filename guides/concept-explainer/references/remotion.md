@@ -11,6 +11,8 @@ same job with HTML.
 
 ## Setup and timing
 
+Install only after a yes: [asking first](../SKILL.md#what-it-needs-and-asking-first).
+
 ```bash
 npx create-video@latest          # scaffolds a project; npx remotion studio to preview, npx remotion render to export
 ```

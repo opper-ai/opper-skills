@@ -15,11 +15,11 @@ description: >
   no shell, use the narrated-explainer media recipe instead.
 category: guide
 metadata:
-  version: "2026-12-14"
+  version: "2026-12-15"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-14.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/app-walkthrough"` entry with 2026-12-14. If they differ, read https://skills.opper.ai/guides/app-walkthrough/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
+> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/app-walkthrough"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/guides/app-walkthrough/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we record narrated walkthroughs with open-source tools (Playwright, FFmpeg) and Opper for the voice, captions and review. For anything beyond that it builds on [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -39,6 +39,24 @@ metadata:
 | A walkthrough from screenshots, in a chat app with no shell | the `narrated-explainer` recipe in Opper Media |
 | A promo, brand film or anything with generated footage and music | [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md) |
 
+## What it needs, and asking first
+
+| Needed | For | Check | If missing |
+|---|---|---|---|
+| FFmpeg with ffprobe | zoom, joining, sound | `ffmpeg -version` | system-wide: `brew install ffmpeg`, `apt install ffmpeg`, `winget install ffmpeg` |
+| Python 3 and Node 20 or newer | the small scripts | `python3 --version; node --version` | system-wide |
+| Google Chrome | the app on screen (web apps) | is the app installed? | Playwright's own Chromium: about 590 MB in a shared cache |
+| Playwright and its video encoder | driving and recording the browser (web apps) | `npx playwright install --dry-run ffmpeg` | `npm i playwright` (about 20 MB, working folder), `npx playwright install ffmpeg` (1.4 MB, shared cache) |
+| Screen recording permission | desktop apps only | a 1-second test recording | the user grants it in the system settings |
+| `OPPER_API_KEY` | voice, captions, review | is it set? (never print it) | the user creates one at platform.opper.ai |
+
+**Being asked for a film is not a yes to installing software.** Before anything else, check what is there (the commands above change nothing). If something is missing:
+
+1. **Ask once, in the brief:** what is missing, what it is for, its size, where it goes, and the exact command. Then wait for the answer.
+2. **Keep it in the working folder** where the tool allows it (`npm i`, a uv venv). **System-wide installs** (`brew`, `apt`, `winget`, anything with `sudo`) and shared caches are named as such in the question; offer that the user runs them.
+3. **On a no, or with nobody there to answer,** install nothing system-wide. Use what is there or say what cannot be made without it.
+4. **After delivery,** list what was installed and offer to remove it. Never remove anything that was there before.
+
 ## Safety rules, before anything is recorded
 
 These hold for the whole job. Say them to the user in the brief, in plain words.
@@ -53,29 +71,29 @@ These hold for the whole job. Say them to the user in the brief, in plain words.
 
 ### 1. Brief
 
-One message that proposes, so the user can answer in a word: who watches, the one task the film shows, the length (45 to 90 seconds; one task per film), the app and the account, what is off-limits, the voice (three voices reading the first line, see step 4), voice only with no music unless asked, and captions. Say what they will review, in order: the voice samples, the click path and script, then a draft film.
+One message that proposes, so the user can answer in a word: who watches, the one task the film shows, the length (45 to 90 seconds; one task per film), the app and the account, what is off-limits, the voice (three voices reading the first line, see step 4), voice only with no music unless asked, captions, and **anything that has to be installed** (above). Say what they will review, in order: the voice samples, the click path and script, then a draft film.
 
 ### 2. Explore, then write the click path
 
-Explore the app before writing a word: open it (headless is fine once signed in), visit each screen of the task, and note the exact interface labels, what loads slowly, and what is on screen that must not be (a real email in a header, a support chat bubble, a cookie banner).
+Explore the app before writing a word: open it (headless is fine once signed in), visit each screen of the task, and note the exact interface labels, what loads slowly, and what is on screen that must not be (a real email in a header, a support chat bubble, a cookie banner). **Cookie banners:** the recorder presses the most private choice ("Reject all") before the film starts, so note the button's exact name.
 
-Write `path.md`: one row per step with the screen, the action, a selector, and what the viewer should see after it. Prefer role and text selectors (`getByRole('tab', {name: 'cURL'})`) over CSS classes; check the box each selector gives (an element can be present with no box, as a card's outer `<a>` was). Run the path once without recording and fix every step that fails.
+Write `path.md`: one row per step with the screen, the action, a selector, and what the viewer should see after it. Prefer role and text selectors (`getByRole('tab', {name: 'cURL'})`) over CSS classes; check the box each selector gives (an element can be present with no box, as a card's outer `<a>` was). Run the path once without recording (`DRY=1 node record.mjs`) and fix every step that fails or is late. Note the height of any sticky header: scrolls have to stop below it.
 
 ### 3. Script
 
 One line per step, written to be said:
 
 - **Spell identifiers as spoken.** "Opper API key", never `OPPER_API_KEY`: the voice read the variable letter by letter and the line grew from 7 to 10 seconds. Use the interface's labels exactly as they appear for everything else.
-- Full, warm sentences at about 140 words a minute; the picture does the pointing, so the line does not have to say "click here".
+- Full, warm sentences. **Plan 140 words per minute of finished film.** The voice itself is faster (165 to 190 words a minute in four films), and the gaps for clicks and page loads take the rest. The picture does the pointing, so the line does not have to say "click here".
 - One line per action group, so a bad line or a changed screen is a cheap retake.
 
 ### 4. Voice, measured
 
-Make the voice before recording; the recording is timed to it. Voice selection, request fields and the `audio.b64_json` response are in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md).
+Make the voice before recording; the recording is timed to it. Models, scripts and what to do when nobody is there to choose are in [references/voice-and-review.md](references/voice-and-review.md).
 
-1. **Three voices on the first line.** List voices with `GET /v3/audio/voices?model=<tts model>`, shortlist three that fit (for a product tour: a clear, neutral narrator), render the first line in each and let the user pick.
-2. **One file per line**, then measure each with `ffprobe`.
-3. **Transcribe each line** for word times (a model whose list entry has word timestamps, such as `elevenlabs/scribe_v2`; pass brand names as key terms). Key every action to a word the transcript heard, not to the script: "Quickstart" came back as two words, "Quick Start".
+1. **Three voices on the first line,** on `elevenlabs/eleven_v4`: shortlist three that fit (for a product tour: a clear, neutral narrator), render the first line in each and let the user pick. Nobody there to pick: use "Brian", say so, and deliver the other two samples with the film.
+2. **One file per line**, measured (`tts.py`).
+3. **Transcribe each line** for word times (`stt.py`, with brand names as key terms). Key every action to a word the transcript heard, not to the script: "Quickstart" came back as two words, "Quick Start".
 4. **Lay the lines on one clock** with gaps that leave room for page loads and scrolls, and write `cues.json`: each line's start, its duration and its words. The recorder and the mux both read it, so a retime is one edit.
 
 ### 5. Record
@@ -85,7 +103,7 @@ Web apps with Playwright, desktop apps with the OS screen recorder. Code for bot
 - **`recordVideo` at 1920x1080**, with `size` set as well as the viewport (without it the video is scaled down), and `deviceScaleFactor: 1`.
 - **Draw the pointer in the page.** Headless recordings have no cursor. An init script adds a cursor that moves on an eased arc, a ring on each click, and highlight boxes around what the line names; it survives navigation.
 - **Time actions to the voice.** A sync flash (one magenta frame) marks zero; then each action waits for its cue (`at(word(3, 'shell'))`). Land the highlight on the word; start a cursor move about half a second before it.
-- **Hold on each result** until the line ends. Scroll in the page with an eased scroll, and **move the cursor after every scroll**: otherwise it rests on whatever scrolled under it (in the test it sat on an unrelated link while the line spoke of something else, and the frame review caught it).
+- **Hold on each result** until the line ends. Scroll in the page with an eased scroll, and **move the cursor after every scroll**: otherwise it rests on whatever scrolled under it (in the test it sat on an unrelated link while the line spoke of something else, and the frame review caught it). **Click on the centre, point beside:** an arrow resting on a small label hides it, so use `near()` for what is only named.
 - **Log wanted against actual time** for every action. Anything more than 0.15 s late gets fixed and recorded again; the voice does not change.
 
 ### 6. Picture
@@ -98,15 +116,15 @@ Details in [references/assembly.md](references/assembly.md).
 
 ### 7. Voice track and mux
 
-Each line delayed to its start (`adelay`), mixed without normalising (`amix ... normalize=0`), loudness in two passes to about -16 LUFS with peaks under -1.5 dBTP, then joined with the picture: H.264, AAC 48 kHz, `+faststart`.
+Each line delayed to its start (`adelay`), mixed without normalising (`amix ... normalize=0`), loudness in two passes to about -16 LUFS (`track.py`), then joined with the picture and the captions: H.264, AAC 48 kHz, `+faststart`. Aim the peak at -2.0 dBTP so the encoded film stays under -1.5.
 
 ### 8. Captions
 
-Transcribe the **final mix** (key terms again), take the words from the script and only the timings from the transcript, and write an `.srt`. Where the written form differs from the spoken one (code, product names), caption the written form. Break cues at sentence ends and commas, never leave one or two words alone on a cue. Ship the `.srt` and a soft subtitle track (`mov_text`); burning captions in needs an FFmpeg with libass (Homebrew's FFmpeg 8 has neither `subtitles` nor `drawtext`), otherwise render caption images and overlay them.
+Transcribe the **finished voice track**, take the words from the script and only the timings from the transcript (`captions.py`): at most two lines of 42 characters, no overlaps, no word left alone, and code such as `async: true` kept together. Where the written form differs from the spoken one, caption the written form. Ship the `.srt` and a soft subtitle track; burning captions in needs an FFmpeg with libass.
 
 ### 9. Frame review, before delivery
 
-Send a vision model a frame every 2 seconds plus one inside each line, each with **the words heard so far at that frame** (with the whole line it flagged boxes as "on the wrong line" that were right for the moment). Ask for defects only, as JSON, with SHIP or FIX:
+Send a vision model (`review.py`; `gemini/gemini-3.8-flash` and `anthropic/claude-sonnet-5-5` both worked) a frame every 2 seconds plus one inside each line, each with **the words heard so far at that frame** (with the whole line it flagged boxes as "on the wrong line" that were right for the moment). Ask for defects only, as JSON, with SHIP or FIX:
 
 - a spinner, skeleton or blank area
 - a cursor, ring or box that is not on what the words name (a mis-click)
@@ -118,7 +136,7 @@ Treat each finding as a lead and look at that frame yourself: in the test two fi
 
 ### 10. Deliver
 
-The film, the `.srt`, and the working folder (`path.md`, `cues.json`, the recorder, the zoom keys and the mux) so the next version is one command. Delete the saved session. Say what the film shows, how long it is, which voice, and what the review found and fixed.
+The film, the `.srt`, and the working folder (`path.md`, the lines, the recorder, the zoom keys and [`retake.sh`](references/assembly.md#one-command-for-a-retake)) so the next version is one command. Delete the saved session, and offer to remove what you installed. Say what the film shows, how long it is, which voice, and what the review found and fixed. If the film contradicts something the user said about their product, say so first.
 
 ## Desktop apps
 

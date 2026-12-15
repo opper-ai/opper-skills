@@ -6,6 +6,8 @@ faster to make, change and read.
 
 ## Setup and render from the command line
 
+Install only after a yes: [asking first](../SKILL.md#what-it-needs-and-asking-first).
+
 ```bash
 blender -b -P build.py -- cues.json              # build the scene from Python, headless
 blender -b scene.blend -o //frames/f_##### -F PNG -a   # render every frame as PNG (resumable after a crash)

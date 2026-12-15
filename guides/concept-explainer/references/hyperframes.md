@@ -3,7 +3,7 @@
 The stack [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md) is built on: the picture is
 an HTML page, animated by one paused GSAP timeline, rendered frame by frame by
 [HyperFrames](https://github.com/heygen-com/hyperframes) in headless Chrome. Read that guide's "How the work is done"
-and "Assembly" sections for install, the linter and the rules every frame must follow; this file only adds how an
+and "Assembly" sections for install (only after a yes: [asking first](../SKILL.md#what-it-needs-and-asking-first)), the linter and the rules every frame must follow; this file only adds how an
 explainer times it to the voice.
 
 **Pick it when** the explainer looks like a product: cards, panels, dashboards, a request and response, a pricing
@@ -18,8 +18,8 @@ Load `cues.json` into the page and place every tween at a word, not at a guessed
 <script>
 const C = await (await fetch('cues.json')).json();
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const W = (line, word, n = 0) => C.starts[line - 1] +
-  C.words[line - 1].filter(([w]) => norm(w).startsWith(norm(word)))[n][1];
+const W = (line, word, n = 0) => C.starts[line - 1] +      // whole words: "EU" must not find "Europe"
+  C.words[line - 1].filter(([w]) => norm(w) === norm(word))[n][1];
 const tl = gsap.timeline({ paused: true });            // HyperFrames seeks this timeline
 tl.from('#pool', { opacity: 0, y: 20, duration: .5 }, W(2, 'every') - .3)
   .to('#provider-x', { borderColor: '#FC6255', duration: .3 }, W(3, 'fails'))

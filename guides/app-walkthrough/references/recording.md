@@ -3,6 +3,24 @@
 The code below is what made the test film. Adapt the selectors and cues; keep the structure: one overlay script, one
 recorder that reads `cues.json`, a sync flash, and a log of wanted against actual times.
 
+## The browser: use the Chrome that is already there
+
+`chromium.launch({ channel: 'chrome' })` drives the user's installed Google Chrome with a fresh, empty profile: no
+bookmarks, no logins, nothing of theirs on screen. Playwright then needs only its own small video encoder. Playwright's
+own Chromium is the fallback when Chrome is missing (drop `channel` everywhere).
+
+```bash
+npm i playwright                                   # about 20 MB, in the working folder
+npx playwright install --dry-run ffmpeg chromium   # prints the folders this version needs: look whether they exist
+npx playwright install ffmpeg                      # 1.4 MB: needed to record video, also with the installed Chrome
+npx playwright install chromium                    # only without Chrome: about 590 MB on disk
+```
+
+The last two download into a cache shared by every project, so they are part of the install question
+([What it needs](../SKILL.md#what-it-needs-and-asking-first)). Each Playwright version wants its own browser build: one
+already in the cache may belong to another version. If the dry run names a folder that is missing, ask before
+downloading instead of hunting for an older Playwright that matches.
+
 ## Sign-in without touching the password
 
 The user signs in in a visible browser; the recorder reuses the saved session.
@@ -10,7 +28,7 @@ The user signs in in a visible browser; the recorder reuses the saved session.
 ```js
 // signin.mjs: run once, the user signs in, then press Enter in the terminal.
 import { chromium } from 'playwright';
-const b = await chromium.launch({ headless: false });
+const b = await chromium.launch({ channel: 'chrome', headless: false });
 const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } });
 const p = await ctx.newPage(); await p.goto(process.argv[2]);
 console.log('Sign in in the browser window, then press Enter here.');
@@ -85,13 +103,15 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 const cues = JSON.parse(fs.readFileSync('cues.json'));
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const word = (line, w, n = 0) => {           // recording time at which a word of a line is said
-  const hits = cues.words[line - 1].filter(x => norm(x.word).startsWith(norm(w)));
-  if (!hits[n]) throw new Error(`no "${w}" in line ${line}`); return cues.starts[line - 1] + hits[n].start; };
+const word = (line, w, n = 0) => {           // recording time at which a word of a line is said (whole word, n-th time)
+  const hits = cues.words[line - 1].filter(x => norm(x.word) === norm(w));
+  if (!hits[n]) throw new Error(`no "${w}" in line ${line}: ${cues.words[line - 1].map(x => x.word).join(' ')}`);
+  return cues.starts[line - 1] + hits[n].start; };
 
-const browser = await chromium.launch();
+const DRY = !!process.env.DRY;               // DRY=1 node record.mjs: the same path and timing, nothing recorded
+const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1,
-  recordVideo: { dir: 'raw', size: { width: 1920, height: 1080 } } });   // without size the video is scaled down
+  ...(DRY ? {} : { recordVideo: { dir: 'raw', size: { width: 1920, height: 1080 } } }) });   // without size it is scaled down
 await ctx.addInitScript({ path: 'overlay.js' });
 const page = await ctx.newPage();
 
@@ -101,8 +121,10 @@ const at = async (t, what) => { const d = t - now(); if (d > 0) await page.waitF
   log.push({ want: +t.toFixed(2), got: +now().toFixed(2), what }); };
 const rect = async loc => { await loc.waitFor({ state: 'visible' }); const r = await loc.boundingBox();
   if (!r) throw new Error('no box for ' + loc); return r; };
-const move = async (loc, ms = 700) => { const r = await rect(loc);
-  await page.evaluate(([x, y, ms]) => __demo.move(x, y, ms), [r.x + r.width / 2, r.y + r.height / 2, ms]); };
+const moveXY = (x, y, ms) => page.evaluate(([x, y, ms]) => __demo.move(x, y, ms), [x, y, ms]);
+const move = async (loc, ms = 700) => { const r = await rect(loc); await moveXY(r.x + r.width / 2, r.y + r.height / 2, ms); };
+// for what is pointed at and not clicked: rest just past the lower right corner, so the arrow does not cover the text
+const near = async (loc, ms = 600) => { const r = await rect(loc); await moveXY(r.x + r.width + 6, r.y + r.height - 2, ms); };
 const ring = () => page.evaluate(() => __demo.ring());
 const box = async (loc, pad = 8) => page.evaluate(([r, pad]) => __demo.box(r, pad), [await rect(loc), pad]);
 const clear = () => page.evaluate(() => __demo.clear());
@@ -110,6 +132,9 @@ const scrollTo = async (loc, top = 160, ms = 900) => { const r = await rect(loc)
   await page.evaluate(([y, ms]) => __demo.scroll(y, ms), [y + r.y - top, ms]); };
 
 await page.goto(START_URL, { waitUntil: 'networkidle' });
+// off camera, before the flash: close what would cover the page, with the most private choice on a cookie banner
+const reject = page.getByRole('button', { name: /^(reject all|only necessary|decline)$/i });
+if (await reject.count()) await reject.first().click();
 await page.waitForTimeout(800);
 await page.evaluate(() => __demo.flash(true)); await page.waitForTimeout(240);
 await page.evaluate(() => __demo.flash(false)); T0 = Date.now();   // zero: the first frame after the flash
@@ -121,15 +146,20 @@ await at(word(2, 'quick'), 'click'); await ring(); await page.waitForTimeout(120
 await page.waitForLoadState('networkidle');
 // after a scroll, move the cursor: it otherwise sits on whatever scrolled under it
 await at(cues.starts[3] - .9, 'scroll'); await clear(); await scrollTo(stepTwo, 120);
-await at(word(4, 'point'), 'step 2'); await box(stepTwo); await move(stepTwo, 600);
+await at(word(4, 'point'), 'step 2'); await box(stepTwo); await near(stepTwo);   // pointed at, not clicked
 // ...
 await at(cues.end, 'end');
-const v = await page.video().path(); await ctx.close(); await browser.close();
-fs.renameSync(v, 'raw/walk.webm'); fs.writeFileSync('raw/actions.json', JSON.stringify(log, null, 1));
+const v = DRY ? null : await page.video().path(); await ctx.close(); await browser.close();
+if (v) { fs.renameSync(v, 'raw/walk.webm'); fs.writeFileSync('raw/actions.json', JSON.stringify(log, null, 1)); }
 console.log('late:', JSON.stringify(log.filter(l => l.got - l.want > .15)));
 ```
 
-- `npx playwright install chromium` once per Playwright version: each release needs its own browser build.
+- **`word()` matches whole words.** An earlier version matched the start of a word, so "EU" found "Europe" first and the
+  click came 0.84 s late. Ask for the word as the transcript heard it; the error lists the line's words. If it misheard one
+  ("routes" came back as "roots"), pass that word to `stt.py` as a key term and transcribe the line again.
+- **Sticky headers:** a bar that stays at the top covers what is scrolled under it. Read its height in the dry run and
+  give `scrollTo` a `top` larger than that (pages can stack two: a site header and a tab bar).
+- The cookie button is only a guess at common labels. Find the real one while exploring and use its exact name.
 - Playwright's video is 25 fps WebM. Convert to constant 30 fps before anything else (assembly).
 - Code blocks: many docs themes give each code line an element (`.line`), so a box can go round exactly one line.
 - Keep the page as the viewer would see it. Do not hide parts of the product to make the film tidier; mask only
