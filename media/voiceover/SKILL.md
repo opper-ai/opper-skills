@@ -7,7 +7,7 @@ description: >
   with pictures use narrated-explainer.
 category: media
 metadata:
-  version: "2026-12-01"
+  version: "2026-12-14"
 ---
 
 # Voiceover
@@ -32,7 +32,7 @@ Ask for a required one the user has not given.
 2. **Voice by samples** (rules: Voices): the first line, or the first sentence of a one-line piece, on three voices, the links in one message, and wait for the pick. A user who named a voice, or says to pick, gets no samples. Say in one line which voice and model the piece is made on.
 3. **Direct the read** where the script calls for it (rules: Directing a read), in the way the chosen model takes. The directions go only into the text sent to `generate_speech`: the script the user reads stays clean, with a note of how each directed line is meant to sound.
 4. **Render one file per line** with `generate_speech` and the chosen voice, so one line can be redone on its own; the sample the user picked can stay as line 1. A direction, if the read has one, opens every file, so the lines match. Use a format from the model's `takes.formats` (mp3 where it is listed, unless the user's editor wants another). Measure each line (rules: Voice first). If the piece runs long, move the start times first, then shorten words; if it runs short, add words. Where the user's own words are fixed, change the pace by a direction (slower, or brisker), then by pauses, one change a take. Change `speed` only a little, as a last resort, and not on a model the rules say has no speed setting.
-5. **A piece that is sound only** (a radio ad, a podcast intro) also gets the whole script as one file: that is the finished piece, and its measured length is the one that must fit. Render it first. These tools make no music: say so if the piece wants some.
+5. **A piece that is sound only** (a radio ad, a podcast intro) also gets the whole script as one file: that is the finished piece, and its measured length is the one that must fit. Render it first. If the piece wants music under the voice, offer it in one line and make it only on a yes: an instrumental of the piece's length with `generate_music` (a model from `list_media_models` with `type` music), as its own file.
 6. **Deliver** the links in order, with each line's start time if there is a clip, and say how to place them: on the clip's timeline at those times, with any music lowered under the voice. Then offer in one line another voice, or a stronger or lighter read.
 
 ## Rules for every step

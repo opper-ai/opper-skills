@@ -1,20 +1,21 @@
 ---
 name: opper-media
 description: >
-  Images, video clips, speech and transcripts made in chat with the Opper
-  Media tools: the place to start. Use when the user wants to make, edit or
-  animate a picture, make a clip, a voice line, subtitles or a cover image, or
-  mentions Opper Media without naming a recipe. A bigger piece goes to its own
-  skill: product-ad, product-photos, creator-ad, animate-photo, narrated-
-  explainer, series-episode, storyboard-film, continue-shot or voiceover.
+  Images, video clips, speech, music and transcripts made in chat with the
+  Opper Media tools: the place to start. Use when the user wants to make, edit
+  or animate a picture, make a clip, a voice line, a piece of music, a sound
+  effect, subtitles or a cover image, or mentions Opper Media without naming a
+  recipe. A bigger piece goes to its own skill: product-ad, product-photos,
+  creator-ad, animate-photo, narrated-explainer, series-episode,
+  storyboard-film, continue-shot or voiceover.
 category: media
 metadata:
-  version: "2026-12-01"
+  version: "2026-12-14"
 ---
 
 # Opper Media: start here
 
-Single requests (one image, edit, clip, voice line, transcript or cover) and which recipe fits a bigger piece.
+Single requests (one image, edit, clip, voice line, piece of music, sound effect, transcript or cover) and which recipe fits a bigger piece.
 
 **Not for:** a piece that has its own recipe in the table below. Use that recipe.
 
@@ -51,8 +52,10 @@ Ask for a required one the user has not given.
    | An image of this product, person or style | `generate_image` on a model with `image_edit` in `can` | their picture as `reference_images`; say what must stay exact |
    | A clip from words | `generate_video` | `prompt`, `seconds`, `resolution`, `aspect_ratio` |
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
-   | Music on a finished clip, or sounds on a silent one | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
+   | Music or sounds fitted to a finished clip | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
    | Words spoken aloud | `generate_speech` (rules: Voices) | `input`, and the `voice` id the user picked from samples |
+   | Music, a jingle or a song | `generate_music` on a music model (`list_media_models` with `type` music) | the music in `prompt` (genre, mood, instruments, tempo); `instrumental` for no singing, or `lyrics` for a song's words; `seconds` for a set length (a model that cannot make it says what it takes). The user judges by ear |
+   | A sound effect or background sound | `generate_music` on a sound model (`type` sound) | the sound itself in `prompt`, and `seconds` |
    | What a recording says, or subtitles | `transcribe_audio` with an stt model (one whose `takes.formats` list mp4, for a video) | `audio`; `format` srt or vtt for subtitles |
    | Something made earlier | `list_media_jobs` | |
 4. **No recipe fits?** Beyond the rules below:
