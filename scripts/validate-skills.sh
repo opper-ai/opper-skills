@@ -175,6 +175,12 @@ for skill_file in "$REPO_ROOT"/media/*/SKILL.md; do
   fi
 done
 
+# The two film guides carry the same copy of one reference, so each works when installed alone.
+if ! cmp -s "$REPO_ROOT/guides/app-walkthrough/references/voice-and-review.md" "$REPO_ROOT/guides/concept-explainer/references/voice-and-review.md"; then
+  echo "ERROR: references/voice-and-review.md differs between guides/app-walkthrough and guides/concept-explainer; keep the copies identical"
+  errors=$((errors + 1))
+fi
+
 if [ "$errors" -gt 0 ]; then
   echo ""
   echo "Validation failed with $errors error(s)"

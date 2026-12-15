@@ -17,11 +17,11 @@ description: >
   media recipe instead.
 category: guide
 metadata:
-  version: "2026-12-14"
+  version: "2026-12-15"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-14.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/concept-explainer"` entry with 2026-12-14. If they differ, read https://skills.opper.ai/guides/concept-explainer/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
+> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/concept-explainer"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/guides/concept-explainer/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we make animated explainers with open-source renderers and Opper for the voice, captions and review. For general video craft (music, sound effects, generated footage, the review loop) it builds on [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -58,23 +58,41 @@ Propose one in the brief, with a one-line reason, and name the runner-up. Setup 
 
 One film can mix them: a Manim diagram layer over a generated still, a HyperFrames title over a Manim scene. Keep one renderer as the clock and treat the others as layers placed on its times.
 
+## What it needs, and asking first
+
+| Needed | For | Check | If missing |
+|---|---|---|---|
+| FFmpeg with ffprobe | sound, captions, the final film | `ffmpeg -version` | system-wide: `brew install ffmpeg`, `apt install ffmpeg`, `winget install ffmpeg` |
+| Python 3 | the small scripts | `python3 --version` | system-wide |
+| The renderer, chosen above | the picture | in its reference file | Manim: about 230 MB in the working folder, plus Cairo and Pango system-wide. HyperFrames, Motion Canvas, Remotion, D3: Node packages in the working folder, and a headless browser. Blender: a desktop application |
+| `OPPER_API_KEY` | voice, captions, review | is it set? (never print it) | the user creates one at platform.opper.ai |
+
+**Being asked for a film is not a yes to installing software.** Before anything else, check what is there (the commands above change nothing). If something is missing:
+
+1. **Ask once, in the brief:** what is missing, what it is for, its size, where it goes, and the exact command. Then wait for the answer.
+2. **Keep it in the working folder** where the tool allows it (`npm i`, a uv venv). **System-wide installs** (`brew`, `apt`, `winget`, anything with `sudo`) and shared caches are named as such in the question; offer that the user runs them.
+3. **On a no, or with nobody there to answer,** install nothing system-wide. Use what is there or say what cannot be made without it.
+4. **After delivery,** list what was installed and offer to remove it. Never remove anything that was there before.
+
+What is already installed is a fair reason to pick one renderer over another that suits the subject equally well. Say so in the brief.
+
 ## Steps
 
 ### 1. Brief
 
-One message that proposes: who watches and the one takeaway; the length (45 to 120 seconds); the renderer, with its reason; the look (for Manim, the house style: dark, a few accent colours, one sans-serif); the voice, from three voices reading the first line; voice only, with no music, unless the user asks; captions. Then wait for a word.
+One message that proposes: who watches and the one takeaway; the length (45 to 120 seconds); the renderer, with its reason; the look (for Manim, the house style: dark, a few accent colours, one sans-serif); the voice, from three voices reading the first line; voice only, with no music, unless the user asks; captions; and **anything that has to be installed** (above). Then wait for a go-ahead. If nobody is there to answer, go on with the defaults, install nothing system-wide, and list the choices you made when you deliver.
 
-**Voices:** the default is ElevenLabs v4 "Brian" through Opper (`elevenlabs/eleven_v4`; find his id with `GET /v3/audio/voices?model=elevenlabs/eleven_v4`). Offer three, Brian and two others that suit the subject, each reading the real first line, and let the user choose by ear.
+**Voices:** the default is ElevenLabs v4 "Brian" through Opper (`elevenlabs/eleven_v4`; find his id with `GET /v3/audio/voices?model=elevenlabs/eleven_v4`). Offer three, Brian and two others that suit the subject, each reading the real first line, and let the user choose by ear. You cannot hear them: if nobody chooses, use Brian and deliver the other two samples with the film.
 
 ### 2. Script, scene table, facts
 
-- **Script:** one line per beat, full spoken sentences, about 140 words a minute. Write identifiers as they are said ("meta dot routing dot served") and keep their written form for the screen and the captions.
+- **Script:** one line per beat, full spoken sentences. **Plan 140 words per minute of finished film:** the voice itself is faster (165 to 190 words a minute in four films), and the gaps and the opening slide take the rest. Write identifiers as they are said ("meta dot routing dot served") and keep their written form for the screen and the captions.
 - **Scene table:** for each line, what is on screen and which word triggers each change. A scene changes at a line boundary; inside a line, things move on words.
-- **Facts:** every claim from a source (the docs, the code, the user). **Invented numbers and names are said to be invented**, on screen ("Illustrative numbers" in a corner) and in the brief. Prefer names that cannot be read as a real vendor or customer.
+- **Facts:** every claim from a source (the docs, the code, the user). **When the user's claim and the docs disagree,** ask; if nobody answers, narrate what the source says, leave the claim out, and put it first in the delivery message. **Invented numbers and names are said to be invented**, on screen ("Illustrative numbers" in a corner) and in the brief. Prefer names that cannot be read as a real vendor or customer.
 
 ### 3. Voice per line, measured
 
-Make every line through Opper (one file per line), measure each with `ffprobe`, and transcribe each line for word timings (a model whose list entry offers word timestamps, such as `elevenlabs/scribe_v2`, with brand names as key terms). Read the transcripts back: a name said wrong is cheapest to fix now.
+Make every line through Opper (one file per line, `tts.py`), and transcribe each line for word timings (`stt.py`, with brand names as key terms). Both scripts and the models are in [voice-and-review.md](references/voice-and-review.md). Read the transcripts back: a name said wrong is cheapest to fix now.
 
 Lay the lines end to end with a gap (0.6 to 0.8 s) after a short opening slide, and write `cues.json`: each line's start, its duration, its words with their start times, and the end. The scene and the mux both read it, so nobody types a time by hand.
 
@@ -94,17 +112,17 @@ Render a fast draft (Manim `-ql --fps 15` took 10 seconds for 55 seconds of film
 
 ### 6. One voice track, muxed with a cover
 
-Each line placed at its start with `adelay`, mixed with `amix ... normalize=0`, brought to about -16 LUFS in two `loudnorm` passes, joined with the render, with the opening slide as the attached cover image. Commands are in [manim.md](references/manim.md#the-mux); they are the same for every renderer. **Do not use `-shortest` with a cover image**: the cover is a one-frame stream and the film is cut to nothing.
+Level the voice track first (`track.py`: each line at its start, about -16 LUFS, peaks aimed at -2.0 dBTP), make the captions from it (next step), then join picture, voice, subtitles and the cover image in one command: [the mux](references/manim.md#the-mux), the same for every renderer. **Do not use `-shortest` with a cover image**: the cover is a one-frame stream and the film is cut to nothing.
 
 ### 7. Captions and review
 
-Captions from transcribing the final mix: words from the script (the written form), timings from the transcript, as an `.srt` and a soft subtitle track. The method is the one in [`app-walkthrough`'s assembly notes](https://skills.opper.ai/guides/app-walkthrough/references/assembly.md#captions).
+Transcribe the finished voice track and run `captions.py`: words from the script (the written form), timings from the transcript, at most two lines of 42 characters, no overlaps, and code such as `async: true` kept together. It writes the `.srt` for the mux.
 
-Then a vision model looks at a frame every 2 seconds plus one per line, each with the words heard so far, and reports defects: overlapping or cut-off text, a leftover from the last scene, a picture that contradicts the words, a highlight on the wrong thing, a typo, a number the narration contradicts. Look at what it flags before acting; look at a contact sheet yourself either way, and measure length and loudness.
+Then a vision model looks at a frame every 2 seconds plus one inside each spoken stretch, each with the words heard so far (`review.py`; `gemini/gemini-3.8-flash` and `anthropic/claude-sonnet-5-5` both worked), and reports defects: overlapping, garbled or cut-off text, a leftover from the last scene, a picture that contradicts the words, a highlight on the wrong thing, a typo, a number the narration contradicts. Look at what it flags before acting; look at a contact sheet yourself either way, and measure length and loudness. The scripts are in [voice-and-review.md](references/voice-and-review.md).
 
 ### 8. Deliver
 
-The film (H.264, AAC 48 kHz, `+faststart`), the `.srt`, the voice samples the user chose from, and the working folder: script, `cues.json`, the scene file, the mux. Say what is measured (length, loudness, late cues) and what is judged.
+The film (H.264, AAC 48 kHz, `+faststart`), the `.srt`, the voice samples, and the working folder: script, `cues.json`, the scene file, the scripts. Offer to remove what you installed. Say what is measured (length, loudness, late cues) and what is judged.
 
 ## Music
 

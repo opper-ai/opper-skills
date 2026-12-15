@@ -7,11 +7,14 @@ with load. This file is drawn from three in-house films that worked: routing by 
 
 ## Setup
 
-Manim runs in its own uv venv and needs Cairo and Pango (it draws text with Pango), plus FFmpeg on the path.
+Manim runs in its own uv venv and needs Cairo and Pango (it draws text with Pango), plus FFmpeg on the path. Check
+first; install only what is missing, and only after a yes ([asking first](../SKILL.md#what-it-needs-and-asking-first)).
 
 ```bash
-brew install cairo pango pkg-config ffmpeg          # macOS; Debian/Ubuntu: apt install libcairo2-dev libpango1.0-dev pkg-config ffmpeg
-uv venv --python 3.12 .venv-manim
+pkg-config --modversion cairo pangocairo; ffmpeg -version | head -1; uv --version     # what is already there
+# system-wide, only what is missing: brew install cairo pango pkg-config ffmpeg uv
+#   Debian/Ubuntu: apt install libcairo2-dev libpango1.0-dev pkg-config ffmpeg
+uv venv --python 3.12 .venv-manim                   # in the working folder, about 230 MB with Manim
 VIRTUAL_ENV=$PWD/.venv-manim uv pip install manim
 .venv-manim/bin/manim --version                     # Manim Community v0.22.1 in 2026-12
 ```
@@ -34,7 +37,8 @@ C = json.load(open("cues.json")); A = C["starts"]       # written by the plan st
 def W(line, word, n=0):
     """Scene time at which `word` is said in voice line `line` (1-based): the line's start plus the word's start."""
     key = re.sub(r"[^a-z0-9]", "", word.lower())
-    hits = [s for w, s in C["words"][line - 1] if re.sub(r"[^a-z0-9]", "", w.lower()).startswith(key)]
+    hits = [s for w, s in C["words"][line - 1] if re.sub(r"[^a-z0-9]", "", w.lower()) == key]      # whole words only
+    assert len(hits) > n, f'no "{word}" in line {line}: {[w for w, _ in C["words"][line - 1]]}'
     return A[line - 1] + hits[n]                      # n picks the second "models" in "backup models in the models array"
 
 class Explainer(Scene):
@@ -57,7 +61,7 @@ import json
 LEAD, GAP, TAIL = 1.5, 0.8, 1.6                        # opening slide, gap between lines, hold at the end
 d = json.load(open("voice/durations.json")); A = []; t = LEAD + .3
 for x in d: A.append(round(t, 2)); t += x + GAP
-words = [[(w["word"], w["start"]) for w in json.load(open(f"voice/v{i}.words.json"))["words"]] for i in range(1, len(d) + 1)]
+words = [[(w["word"], w["start"]) for w in json.load(open(f"voice/t{i}.json"))["words"]] for i in range(1, len(d) + 1)]
 json.dump({"lead": LEAD, "starts": A, "durations": d, "words": words, "end": round(A[-1] + d[-1] + TAIL, 2)},
           open("cues.json", "w"))
 ```
@@ -114,6 +118,17 @@ def card(x, y, w, h, col=EDGE):
   line runs about 0.3 units per character: count before placing (`models = ["eu-host/model-a", ...]` ran off the
   right edge at 26 and fit at 24, centred).
 
+## Four things that go wrong
+
+- **Leading spaces are dropped.** `Text('    "async": true')` is drawn at the same width and place as without them, so
+  code loses its indent. Put each code line in its own `Text`, align them left, and shift the indented ones by hand.
+- **`Transform` between two texts** turns the letters to garbage halfway. Swap text with a crossfade
+  (`FadeOut(old), FadeIn(new)` in one `play`), and keep `Transform` for shapes.
+- **What is added last is drawn on top.** A card that fades in later hides the dot already travelling there. Set
+  `z_index` (dots 10, cards 0) instead of relying on the order.
+- **A highlight too tight on code** cuts the opening quote. `SurroundingRectangle(line, buff=.13)` cleared it in 19
+  point monospace; 0.08 did not.
+
 ## Scene changes and late cues
 
 Each `self.play` takes its `run_time` before the next `upto` can wait, so a chain of transitions pushes later cues
@@ -144,33 +159,21 @@ Layer` writes a qtrle `.mov` with alpha; FFmpeg `overlay` places it. Read the sa
 
 ## The mux
 
-Lay `voice/v1..vN.mp3` at the line starts, bring the track to -16 LUFS in two passes, join it with the render, and
-attach the cover:
+The voice track, its transcript and the captions come first ([voice-and-review.md](voice-and-review.md)); the starts in
+`cues.json` are already on the film's clock, so the offset is 0. Then one command joins everything:
 
-```python
-import json, subprocess
-c = json.load(open("cues.json")); A, n = c["starts"], len(c["starts"])
-run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
-ins = sum([["-i", f"voice/v{i + 1}.mp3"] for i in range(n)], [])
-fc = "".join(f"[{i}]aformat=sample_rates=48000:channel_layouts=stereo,adelay={int(a * 1000)}:all=1[a{i}];" for i, a in enumerate(A))
-fc += "".join(f"[a{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,apad,atrim=0:{c['end']}[m]"
-run(*ins, "-filter_complex", fc, "-map", "[m]", "-ar", "48000", "voice/voice-raw.wav")
-m = subprocess.run(["ffmpeg", "-i", "voice/voice-raw.wav", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
-                    "-f", "null", "-"], capture_output=True, text=True).stderr
-j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
-run("-i", "voice/voice-raw.wav", "-af", f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}"
-    f":measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true",
-    "-ar", "48000", "voice/voice.wav")
-run("-i", "cover.png", "-q:v", "2", "voice/cover.jpg")
-run("-i", "render.mp4", "-i", "voice/voice.wav", "-i", "voice/cover.jpg", "-map", "0:v", "-map", "1:a", "-map", "2",
-    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-disposition:v:1", "attached_pic", "-movflags", "+faststart", "film.mp4")
+```bash
+END=$(python3 -c "import json; print(json.load(open('cues.json'))['end'])")
+python3 track.py voice 0 "$END" voice/voice.wav
+python3 stt.py voice/voice.wav voice/final.json && python3 captions.py captions.json voice/final.json film.srt
+ffmpeg -y -i cover.png -frames:v 1 -update 1 -q:v 2 voice/cover.jpg
+ffmpeg -y -i render.mp4 -i voice/voice.wav -i voice/cover.jpg -i film.srt -map 0:v -map 1:a -map 2:v -map 3:s \
+  -c:v copy -c:a aac -b:a 192k -c:s mov_text -metadata:s:s:0 language=eng -disposition:v:1 attached_pic \
+  -movflags +faststart film.mp4
+python3 review.py film.mp4 voice/final.json
 ```
 
-- `normalize=0` keeps each line at its own level; `amix` would otherwise divide by the number of inputs.
 - **No `-shortest`** with the cover: it is a one-frame stream and the film came out a fraction of a second long.
-- With a subtitle track as well, map the streams explicitly and keep the cover's disposition:
-  `-map 0:v:0 -map 0:a -map 0:v:1 -map 1 -c copy -c:s mov_text -disposition:v:1 attached_pic`.
-- The earlier films did this as a shell script (`mux.sh`) with the delays typed in; reading `cues.json` keeps the
-  picture and the voice on one source of times.
+- Check the result with `ffprobe`: one H.264 stream, one AAC, one `mov_text`, and the cover marked `attached_pic`.
 
 Measured on the fallbacks film: -16.0 LUFS, -1.4 dBFS peak, 55.16 s, picture and sound the same length.

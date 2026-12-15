@@ -1,30 +1,24 @@
-# Assembly: zoom, cards, voice, captions, review
+# Assembly: the clock, zoom, cards, mux and retakes
 
-Everything after the recording. Each part is a small script that reads `cues.json`, so a retake runs the chain again
-without hand edits. Requests to Opper follow [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md)
-(speech, transcription) and the compat chat endpoint (review); check the live OpenAPI spec for fields.
+Each part is a small script that reads `cues.json`, so a retake runs the chain again without hand edits
+([`retake.sh`](#one-command-for-a-retake)). The voice, the voice track, the captions and the frame review are in
+[voice-and-review.md](voice-and-review.md).
 
-## Voice per line, measured
+## The clock: `cues.json`
+
+Made before recording, from the measured voice lines and their transcripts (`tts.py` and `stt.py`).
 
 ```python
-# tts.py lines.json outdir voice_id model: one file per line, skipping files that exist, then durations.json
-import base64, json, os, subprocess, sys, urllib.request
-lines, out, voice, model = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3], sys.argv[4]
-os.makedirs(out, exist_ok=True); durs = []
-for i, text in enumerate(lines, 1):
-    path = f"{out}/v{i}.mp3"
-    if not os.path.exists(path):
-        req = urllib.request.Request("https://api.opper.ai/v3/audio/speech", method="POST",
-            data=json.dumps({"model": model, "input": text, "voice": voice, "format": "mp3"}).encode(),
-            headers={"Authorization": "Bearer " + os.environ["OPPER_API_KEY"], "Content-Type": "application/json"})
-        open(path, "wb").write(base64.b64decode(json.load(urllib.request.urlopen(req, timeout=180))["audio"]["b64_json"]))
-    durs.append(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path])))
-json.dump(durs, open(f"{out}/durations.json", "w"))
+# cues.py: lay the lines on the recording clock; GAPS is the silence before each line, in seconds
+import json
+GAPS, TAIL = [1.0, 0.8, 1.7], 1.6        # one per line: 0.8 between lines, 1.5 or more where a page loads or scrolls
+d = json.load(open("voice/durations.json")); starts, t = [], 0.0
+assert len(GAPS) == len(d), f"{len(d)} lines, {len(GAPS)} gaps"
+for gap, x in zip(GAPS, d): t += gap; starts.append(round(t, 3)); t += x
+words = [json.load(open(f"voice/t{i + 1}.json"))["words"] for i in range(len(d))]
+json.dump({"starts": starts, "durations": d, "words": words, "end": round(t + TAIL, 3)}, open("cues.json", "w"))
+print(starts, "end", round(t + TAIL, 2))
 ```
-
-Transcribe each line the same way (`POST /v3/audio/transcriptions` with the file as a data URI and
-`"parameters": {"keyterms": [...]}`); the response's `words` carry `start` and `end` per word. Read the transcript
-back once: it is also the cheapest check that every name was said right.
 
 ## The camera: zoom and pan with FFmpeg
 
@@ -50,23 +44,33 @@ print(f"scale=3840:2160:flags=lanczos,zoompan=z='{piecewise(1)}':x='{piecewise(2
 
 The test film's keys: full page while the home page loads and the first click happens, 1.55x on step one, 1.7x on the
 code block, 1.6x on step three, moving only during scrolls. Check a frame inside every key's hold: one wrong scale
-(the zoom multiplied along with the positions) made everything 3x and was only visible in the frames.
+(the zoom multiplied along with the positions) made everything 3x and was only visible in the frames. Where the page
+has a sticky header, set the centre so the header is wholly in or wholly out of the picture: a zoom that cuts it in
+half looks like a mistake.
 
 ## Title and end cards
 
 Write the card as HTML and let the same Playwright render it: real type, the product's colours, exact text.
 
 ```js
+// cards.mjs: title.png and end.png
+import { chromium } from 'playwright';
 const card = (kicker, title, sub) => `<body style="margin:0;width:1920px;height:1080px;display:flex;flex-direction:column;
   justify-content:center;padding-left:200px;box-sizing:border-box;background:#fbfcfc;font-family:Inter,sans-serif">
   <div style="font-size:34px;color:#1f9e88;font-weight:600">${kicker}</div>
   <div style="font-size:112px;font-weight:700;color:#14181d;margin-top:18px">${title}</div>
   <div style="font-size:44px;color:#5b6470;margin-top:22px">${sub}</div></body>`;
-await page.setContent(card('Opper docs', 'Your first call', 'From the docs to a working call, in under a minute'));
-await page.screenshot({ path: 'title.png' });
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+for (const [file, ...text] of [
+  ['title.png', 'Opper docs', 'Your first call', 'From the docs to a working call, in under a minute'],
+  ['end.png', 'docs.opper.ai', 'Make your first call', 'All you need is an API key'],
+]) { await page.setContent(card(...text)); await page.screenshot({ path: file }); }
+await browser.close();
 ```
 
-Use the product's logo from its official SVG if the user has one; never redraw a logo by eye.
+Use the product's logo from its official SVG if the user has one; without one, set the name in type. Never redraw a
+logo by eye.
 
 ## Picture: cards, recording, cards
 
@@ -84,63 +88,52 @@ ffmpeg -loop 1 -t 2.5 -framerate 30 -i title.png -i raw/zoomed.mp4 -loop 1 -t $E
 - With a 2.5 s title and a 0.4 s crossfade, recording time 0 is film time 2.1: add that to every line start.
 - Durations in filter options need a leading zero (`d=0.6`, not `d=.6`).
 
-## Voice track
+## The mux
 
-```python
-# each line at its film start, mixed without normalising, then two-pass loudness to -16 LUFS
-fc = "".join(f"[{i}]aformat=sample_rates=48000:channel_layouts=stereo,adelay={int(s * 1000)}:all=1[a{i}];"
-             for i, s in enumerate(starts))
-fc += "".join(f"[a{i}]" for i in range(len(starts))) + f"amix=inputs={len(starts)}:normalize=0,apad,atrim=0:{total}[m]"
-# ffmpeg -i v1.mp3 ... -filter_complex fc -map [m] -ar 48000 voice-raw.wav
-# pass 1: loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json, read the JSON (the last {...} block of stderr)
-# pass 2: loudnorm with measured_I, measured_TP, measured_LRA, measured_thresh, offset and linear=true
-```
-
-Join: `ffmpeg -i picture.mp4 -i voice.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart`.
-Measure the result (`ebur128=peak=true`): the test film read -15.8 LUFS integrated, -1.4 dBFS peak.
-
-## Captions
-
-1. Transcribe the final mix (mono 16 kHz MP3 is plenty) with the brand names as key terms.
-2. For each line, take the transcript words inside its time span. If their count matches the script's words, give
-   each script word its transcript timing; if not (a name said as two words), spread the line's words over the span.
-3. Close a cue at a sentence end, at a comma once the cue has 16 characters or more, or at 34 characters, unless only
-   a few words of the sentence are left (keep them, up to about 48 characters). End each cue just before the next.
-4. Where a line is spoken differently from how it is written (`meta.routing.served`, `OPPER_API_KEY`), caption the
-   written form: keep a second list of lines for captions.
+The voice track (`track.py`), its transcript and the captions come from [voice-and-review.md](voice-and-review.md). The
+captions are timed on the voice track, which already runs on the film's clock, so picture, voice and subtitles go
+together in one step:
 
 ```bash
-ffmpeg -i film-clean.mp4 -i film.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=eng film.mp4
+ffmpeg -i raw/picture.mp4 -i raw/voice.wav -i film.srt -map 0:v -map 1:a -map 2 -c:v copy -c:a aac -b:a 192k \
+  -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart film.mp4
 ```
 
-## Frame review by a vision model
+## One command for a retake
 
-Pick a vision model from `GET /v3/models` (one that takes images on the compat endpoint), sample a frame every
-2 seconds plus one at 60% of each line, and send them in one request:
+Keep this with the film. Change a line, a selector or a zoom key and run it again: only what changed is made anew.
 
-```python
-content = [{"type": "text", "text": "You review frames of a narrated screen-recording walkthrough before it is delivered. "
-  "For each frame you get its time and the words heard so far in the current line (the action for a word lands as it "
-  "is said, so judge the frame against the last words). Report only real defects: a loading spinner, skeleton or blank "
-  "area; a cursor, click ring or highlight box that is not on the thing the words name; a secret or personal data on "
-  "screen (API key value, token, password, email address, a real person's name or photo, an account id); a popup, "
-  "cookie banner or overlay covering the content; text cut off by the frame; a typo on a title or end card. "
-  "Placeholders such as your-api-key are fine. Answer JSON only: "
-  '{"defects":[{"t":seconds,"kind":"...","detail":"..."}],"verdict":"SHIP" or "FIX"}'}]
-for t in times:   # JPEG at 1280 wide keeps 30+ frames in one request
-    content += [{"type": "text", "text": f"t={t}s, heard: {heard_so_far(t)}"},
-                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + jpeg_b64(t)}}]
-# POST /v3/compat/chat/completions {"model": ..., "messages": [{"role": "user", "content": content}],
-#                                   "response_format": {"type": "json_object"}}
+```bash
+# retake.sh: voice, clock, recording, picture, track, captions, film, review. VOICE is the voice id, NAMES the key terms
+set -e; cd "$(dirname "$0")"; mkdir -p raw
+ff() { ffmpeg -v error -y "$@"; }; calc() { python3 -c "print(round($1,3))"; }
+python3 tts.py lines.json voice "$VOICE"
+for f in voice/v*.mp3; do t=voice/t$(basename "$f" .mp3 | tr -d v).json; [ -f "$t" ] || python3 stt.py "$f" "$t" $NAMES; done
+python3 cues.py; node record.mjs
+ff -i raw/walk.webm -vf fps=30 -c:v libx264 -crf 14 -pix_fmt yuv420p raw/cfr.mp4
+ff -ss "$(python3 syncflash.py raw/cfr.mp4)" -i raw/cfr.mp4 -c:v libx264 -crf 14 -pix_fmt yuv420p raw/rec.mp4
+python3 zoom.py keys.json 30 > zoom.txt
+ff -i raw/rec.mp4 -filter_script:v zoom.txt -c:v libx264 -crf 16 -pix_fmt yuv420p raw/zoomed.mp4
+node cards.mjs
+END_LEN=3; END_AT=$(calc "2.1+$(ffprobe -v error -show_entries format=duration -of csv=p=0 raw/zoomed.mp4)-0.4")
+TOTAL=$(calc "$END_AT+$END_LEN"); FADE_AT=$(calc "$TOTAL-0.6")
+N="fps=30,format=yuv420p,setsar=1,settb=1/30"
+ff -loop 1 -t 2.5 -framerate 30 -i title.png -i raw/zoomed.mp4 -loop 1 -t $END_LEN -framerate 30 -i end.png -filter_complex \
+  "[0]$N[a];[1]$N[b];[2]$N[c];[a][b]xfade=transition=fade:duration=0.4:offset=2.1[ab];[ab][c]xfade=transition=fade:duration=0.4:offset=$END_AT,fade=t=out:st=$FADE_AT:d=0.6[v]" \
+  -map "[v]" -c:v libx264 -crf 17 -r 30 raw/picture.mp4
+python3 track.py voice 2.1 "$TOTAL" raw/voice.wav
+python3 stt.py raw/voice.wav raw/words.json $NAMES; python3 captions.py captions.json raw/words.json film.srt
+ff -i raw/picture.mp4 -i raw/voice.wav -i film.srt -map 0:v -map 1:a -map 2 -c:v copy -c:a aac -b:a 192k -c:s mov_text \
+  -metadata:s:s:0 language=eng -movflags +faststart film.mp4
+python3 review.py film.mp4 raw/words.json
 ```
 
-What it did in the test: given whole lines, it flagged three "mismatches", of which the two it was sure about were
-wrong; given the words heard so far, it found the one real fault (the cursor left on an unrelated link after a
-scroll) and, after the fix, returned SHIP. Open each flagged frame yourself before changing anything.
+`NAMES` is split on spaces, so it holds one-word names only; pass longer names to `stt.py` by hand.
 
 ## Delivery checks
 
 - `ffprobe`: 1920x1080, 30 fps constant, H.264 and AAC 48 kHz, the length you planned.
 - A contact sheet (`fps=1/2,scale=384:-1,tile=6x5`) looked at by the agent, plus full-size frames at each zoom hold.
-- Loudness and peak measured, not assumed.
+- Loudness and peak measured on the finished film, not assumed: about -16 LUFS, peak under -1.5 dBTP.
+- The film does what its title card says: a card that promised "Search by task" opened a film that never searched.
 - The saved session deleted; no real data in the working folder.

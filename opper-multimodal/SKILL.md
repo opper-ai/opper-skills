@@ -17,11 +17,11 @@ description: >
 category: sub-skill
 parent: opper
 metadata:
-  version: "2026-11-23"
+  version: "2026-12-15"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-11-23.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"opper-multimodal"` entry with 2026-11-23. If they differ, read https://skills.opper.ai/opper-multimodal/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
+> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"opper-multimodal"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/opper-multimodal/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > Sub-skill of [`opper`](https://skills.opper.ai/) — start there for discovery and setup guidance.
@@ -104,7 +104,7 @@ curl -s -X POST https://api.opper.ai/v3/audio/transcriptions \
 # → { "text": "...", "language": "en", "duration": 12.3, "segments": [...], "usage": {...} }
 ```
 
-`GET /v3/audio/models?type=tts` lists each speech model's `voices`, `default_voice`, and `max_length`; `?type=stt` lists each transcription model's `languages`, `formats`, whether it supports `diarize` (speaker labels — rejected if the model can't do it), whether it supports `stream`, and under `params.stt.parameters` the provider settings it takes in `parameters`, each with a description. Read that list instead of guessing provider keys. Add `include=editorial` for each model's `short_description` and `long_description`.
+`GET /v3/audio/models?type=tts` lists, under `params.tts`, each speech model's `default_voice` and `max_length`, and its `voices` where the set is fixed (for the rest, see Finding voices); `?type=stt` lists each transcription model's `languages`, `formats`, whether it supports `diarize` (speaker labels — rejected if the model can't do it), whether it supports `stream`, and under `params.stt.parameters` the provider settings it takes in `parameters`, each with a description. Read that list instead of guessing provider keys. Add `include=editorial` for each model's `short_description` and `long_description`.
 
 **Brand and product names in transcripts**: pass them as key terms through `parameters` on models that take them (for example `"parameters": {"keyterms": ["Opper"]}` on `elevenlabs/scribe_v2`, which otherwise wrote "Opper" as "OPA").
 
