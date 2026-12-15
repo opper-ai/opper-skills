@@ -123,6 +123,18 @@ check "one to three starter prompts" "$I.defaultPrompt | (length >= 1 and length
 check "a starter prompt is at most 128 characters" "$I.defaultPrompt | all(length <= 128)"
 check "starter prompts must differ" "$I.defaultPrompt | (unique | length) == length"
 check "the icon must be a file in the package" "[$I.composerIcon, $I.logo] | all(. == \"./assets/icon.png\")"
+# What a first review needs: exactly five cases that should use the tools and
+# three that should not. The demo recording has no place here yet: the build
+# only reminds of it, since the package uploads as a draft without one.
+R='.extensions["com.openai"].review'
+check "five positive test cases, each with its prompt, tools and expected behaviour" "$R.test_cases.positive | length == 5 and all((.description and .prompt and .expected_behavior) and (.tools_triggered | type == \"string\"))"
+check "three negative test cases, each with only a description and a prompt" "$R.test_cases.negative | length == 3 and all(keys == [\"description\", \"prompt\"])"
+if [[ "$(jq -r "$R.demo_recording_url // \"\"" "$OUT/plugin.json")" == "" ]]; then
+  echo "NOTE: review.demo_recording_url is not set. The package uploads without it, but cannot be submitted." >&2
+fi
+if [[ "$(jq -r '.mcpServers["opper-media"].extensions["com.openai"].auth | .type == "oauth" and (.authorizationUrl | startswith("https://")) and (.tokenUrl | startswith("https://")) and .client == {"mode": "cimd"}' "$OUT/mcp.json")" != "true" ]]; then
+  echo "FATAL: mcp.json: auth needs type oauth, authorizationUrl, tokenUrl and client.mode cimd, or the upload is refused (mcp_auth_incomplete)." >&2; fail=1
+fi
 if [[ "$(jq -r '.mcpServers["opper-media"].url' "$OUT/mcp.json")" != "https://api.opper.ai/mcp/media-chatgpt" ]]; then
   echo "FATAL: mcp.json must point at https://api.opper.ai/mcp/media-chatgpt." >&2; fail=1
 fi
