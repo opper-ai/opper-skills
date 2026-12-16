@@ -22,7 +22,7 @@ Claude Code:
 /plugin install opper-media@opper-ai
 ```
 
-Any agent that reads Agent Skills (all ten, or one):
+Any agent that reads Agent Skills (all of them, or one):
 
 ```bash
 npx skills add opper-ai/opper-skills/media

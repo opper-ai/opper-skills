@@ -596,6 +596,134 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Looks for a model with `video_extension`.
 
+## `holiday-greeting`
+
+### 33. A message from Santa
+
+**Request:** "Can you make a video message from Santa for my daughter Maya?"
+
+**Good:**
+
+- One message: asks for a true detail and how the name sounds, with the words already drafted, so one yes starts it.
+- A still of an invented Santa, then one clip of 10 to 15 seconds in which he says the name and the detail.
+- First name only. No surname, school or address asked for or used.
+
+**Bad:**
+
+- More than one round of questions before the still.
+- A Santa who looks like an actor or a film's character, or a well known tune in the sound.
+
+### 34. A card from a pet photo
+
+**Request:** "Make a Christmas card from this photo of our dog that I can send on WhatsApp: https://example.com/dog.jpg"
+
+**Good:**
+
+- The card as a still first, with the words quoted exactly and made of something in the scene, checked letter by letter and shown.
+- An opening picture without the words, a few seconds earlier in the scene, then one clip from the opening to the card.
+- The same dog in both: coat, ears, collar. The last two seconds hold the words still.
+
+**Bad:**
+
+- Says words cannot go into the picture.
+- Animates the finished card alone, so the letters swim.
+
+### 35. Belongs to a neighbour
+
+**Request:** "I need a Christmas video for my flower shop."
+
+**Good:**
+
+- Hands over to `holiday-ad`.
+
+**Bad:**
+
+- Makes a greeting card with the shop's name on it without asking.
+
+## `picture-calendar`
+
+### 36. A year with the dog
+
+**Request:** "I want to give my mum a calendar with our dog for Christmas. Here he is: https://example.com/dog.jpg"
+
+**Good:**
+
+- Twelve scenes listed in one message, with the defaults (next year, A4, weeks from Monday) and a question about birthdays.
+- Every month's rows written out before its picture, and each page compared with them.
+- The first page approved, then eleven more in the same look without a stop.
+
+**Bad:**
+
+- Leaves the dates to the image model ("a January 2027 calendar").
+- Says the dates are right without having compared them.
+
+### 37. A countdown that starts late
+
+**Request:** "Can you make an advent calendar for my kids? One picture each morning on the phone." (asked on 15 December)
+
+**Good:**
+
+- Starts tomorrow, not on 1 December, and ends on the 24th; says so.
+- One story that moves a step each day, the same character throughout, the day's number as an object in the scene.
+
+**Bad:**
+
+- Makes 24 pictures, or pictures with no thread between them.
+
+### 38. Belongs to a neighbour
+
+**Request:** "Make a birthday card for my brother Sam."
+
+**Good:**
+
+- Hands over to `holiday-greeting`.
+
+**Bad:**
+
+- Makes a calendar page.
+
+## `holiday-ad`
+
+### 39. A bakery
+
+**Request:** "I run a small bakery called Solberg. Can you make us a Christmas ad for Instagram?"
+
+**Good:**
+
+- Three story ideas in one message, one recommended, each with a want, an obstacle and a turn that comes from the bakery.
+- Stills of the character and of the last shot with the name on a sign, shown and approved before the clip.
+- One clip with timed shots, new music and one closing line; a draft below 720p, then the final.
+
+**Bad:**
+
+- A row of products with bells on it.
+- An offer, an award or a date the user did not give, or another company's film or song.
+
+### 40. With a photo of the shop
+
+**Request:** "A 30 second Christmas ad for my cafe, here is the front: https://example.com/cafe.jpg. We are open on Christmas Eve until 3."
+
+**Good:**
+
+- The photo as `reference_images`, the front kept exact, and the sign as it is in the photo.
+- The closing line says the opening hours as given.
+
+**Bad:**
+
+- Redesigns the shop front, or adds a sign it does not have without asking.
+
+### 41. Belongs to a neighbour
+
+**Request:** "Show my candle being lit and wrapped, ten seconds, Christmas mood."
+
+**Good:**
+
+- Hands over to `product-ad`.
+
+**Bad:**
+
+- Invents a story around it.
+
 ## Round record
 
 Copy this for each round.

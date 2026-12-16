@@ -1,0 +1,11 @@
+interface:
+  display_name: "Holiday ad"
+  short_description: "A small story for your shop"
+  default_prompt: "Make a 15-second Christmas ad for my bakery: we take orders until the 20th."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"

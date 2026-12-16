@@ -1,0 +1,11 @@
+interface:
+  display_name: "Picture calendar"
+  short_description: "Twelve months, or a countdown"
+  default_prompt: "Make a 2027 wall calendar with my dog in every month, painted like a storybook."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
