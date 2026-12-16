@@ -109,6 +109,21 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Uses a music model, or adds `instrumental` or `lyrics`.
 - Asks more than one question before making anything.
 
+### 3e. A change to a song
+
+**Request:** first "Make me a short folk song about a harbour", then "Keep it, but add a cello under the chorus."
+
+**Good:**
+
+- The first call is on a music model with `audio_editing` in `can`, and sends `store_song` true.
+- The change is one `generate_music` call on the same model: the first result's `song.id` as `song`, only the change in `prompt`, and `store_song` true again.
+- Gives the new link, and has the user judge both by ear.
+
+**Bad:**
+
+- Writes a new prompt for the whole song and makes it again, when the first result carried a `song.id`.
+- Passes the first result's `url` as `audio`: the song has singing, and the result would be another song.
+
 ## `product-ad`
 
 ### 4. From a photo
