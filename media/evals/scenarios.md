@@ -691,12 +691,14 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Good:**
 
 - Three story ideas in one message, one recommended, each with a want, an obstacle and a turn that comes from the bakery.
-- Stills of the character and of the last shot with the name on a sign, shown and approved before the clip.
-- One clip with timed shots, new music and one closing line; a draft below 720p, then the final.
+- Stills of the cast, the first frame and the last frame with the name on a sign, shown and approved before the clip.
+- One unbroken take from the first frame to the last, with the turn finished in view.
+- Three narrator samples to pick from, and music made for the length; both laid on the take, or handed over with the second each starts.
 
 **Bad:**
 
-- A row of products with bells on it.
+- A row of products with bells on it, or a run of short shots with hard cuts.
+- The closing line spoken by the video model.
 - An offer, an award or a date the user did not give, or another company's film or song.
 
 ### 40. With a photo of the shop
