@@ -7,10 +7,11 @@ description: >
   effect, subtitles or a cover image, or mentions Opper Media without naming a
   recipe. A bigger piece goes to its own skill: product-ad, product-photos,
   creator-ad, animate-photo, narrated-explainer, series-episode,
-  storyboard-film, continue-shot or voiceover.
+  storyboard-film, continue-shot, voiceover, holiday-greeting,
+  picture-calendar or holiday-ad.
 category: media
 metadata:
-  version: "2026-12-16"
+  version: "2026-12-16.2"
 ---
 
 # Opper Media: start here
@@ -43,6 +44,9 @@ Ask for a required one the user has not given.
    | A film that follows a storyboard or set keyframes | `storyboard-film` |
    | A clip made longer | `continue-shot` |
    | Narration for a clip or a script read aloud | `voiceover` |
+   | A greeting or card by name: Christmas, Santa, a birthday | `holiday-greeting` |
+   | A calendar: twelve months, or a countdown | `picture-calendar` |
+   | A Christmas or holiday story ad for a business | `holiday-ad` |
 3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for a go.
 
    | The user wants | Call | Pass |

@@ -51,8 +51,11 @@ Each recipe is one skill, so each is its own command and can be installed alone.
 | [`storyboard-film`](./media/storyboard-film/) | A storyboard of keyframes with timings, approved as stills, then filmed through them |
 | [`continue-shot`](./media/continue-shot/) | A clip made longer, so its motion carries over the join |
 | [`voiceover`](./media/voiceover/) | A voice that suits the read, directed where it needs it, and one audio file per line |
+| [`holiday-greeting`](./media/holiday-greeting/) | A greeting with their names in it: a message from Santa, a card that moves, a card from your own photo, or a song |
+| [`picture-calendar`](./media/picture-calendar/) | A pet, family or idea as a calendar: twelve printable months with the right dates, or a picture a day up to an event |
+| [`holiday-ad`](./media/holiday-ad/) | A small holiday story that ends at a shop or product: one clip with music and a closing line |
 
-Nothing joins clips yet. `animate-photo`, `continue-shot`, `product-photos`, `voiceover`, a one-clip `creator-ad`, a `product-ad` that fits in one clip and a one-clip `storyboard-film` end in finished files. `narrated-explainer`, `series-episode`, a `product-ad` made clip by clip and a `creator-ad` built on an avatar take end in an edit list for your video editor, and say so. One exception: `creator-ad` and `narrated-explainer` tell an agent that can run commands (a coding agent) how to put the parts together itself.
+Nothing joins clips yet. `animate-photo`, `continue-shot`, `product-photos`, `voiceover`, a one-clip `creator-ad`, a `product-ad` that fits in one clip, a one-clip `storyboard-film`, `holiday-greeting`, `picture-calendar` and `holiday-ad` end in finished files. `narrated-explainer`, `series-episode`, a `product-ad` made clip by clip and a `creator-ad` built on an avatar take end in an edit list for your video editor, and say so. One exception: `creator-ad` and `narrated-explainer` tell an agent that can run commands (a coding agent) how to put the parts together itself.
 
 Install the plugin in Claude Code (the skills plus the connection; you sign in through the browser on first use):
 

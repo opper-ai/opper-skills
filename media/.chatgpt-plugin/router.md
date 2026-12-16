@@ -2,7 +2,7 @@
 
 ChatGPT and Codex get one skill, a router, and read each recipe from the Opper
 Media server when they need it (`list_media_models` with `recipe`). The other
-installers keep the ten skills in `media/<name>/`.
+installers keep one skill per recipe in `media/<name>/`.
 
 The router is `media/opper-media/SKILL.md` with the four pieces below put in
 place of its own: `scripts/build-chatgpt-plugin.sh` does that and fails if a
@@ -17,7 +17,7 @@ replace the line of `opper-media` that starts the same way.
 
 ## description
 
-Make images, video, voice, music and transcripts in the chat with the Opper Media tools. Use when the user wants Opper Media to make, edit, restyle or animate a picture; make a video clip; turn a script into speech; get a transcript or subtitles; make music, a song or a sound effect; put music on a clip; or make a cover or thumbnail. Also use for a bigger piece, which this skill routes to its recipe: a product ad or promo video; product photos for a shop, a site or a post; a creator-style ad with a presenter talking to camera (UGC); a photo brought to life; a narrated explainer, tutorial or product walkthrough; an episode or story with the same characters; a film from a storyboard or keyframes; a clip made longer or continued; a voiceover or narration. Use it too when the user names a recipe (product ad, /product-ad, the storyboard recipe) or mentions Opper Media.
+Make images, video, voice, music and transcripts in the chat with the Opper Media tools. Use when the user wants Opper Media to make, edit, restyle or animate a picture; make a video clip; turn a script into speech; get a transcript or subtitles; make music, a song or a sound effect; put music on a clip; or make a cover or thumbnail. Also use for a bigger piece, which this skill routes to its recipe: a product ad or promo video; product photos for a shop, a site or a post; a creator-style ad with a presenter talking to camera (UGC); a photo brought to life; a narrated explainer, tutorial or product walkthrough; an episode or story with the same characters; a film from a storyboard or keyframes; a clip made longer or continued; a voiceover or narration; a holiday card, Santa message or song; a calendar or countdown; a holiday ad for a shop. Use it too when the user names a recipe (product ad, /product-ad, the storyboard recipe) or mentions Opper Media.
 
 ## not-for
 

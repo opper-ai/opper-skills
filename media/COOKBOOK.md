@@ -48,6 +48,15 @@ Worked examples that chain the media skills. Each one starts from what a person 
 
 **You end with:** one clip when the keyframes fit one clip; ordered clips for a longer piece.
 
+## 6. Christmas from one photo of the dog
+
+**Say:** "Here is our dog. I want a card for the family and a calendar for my mum."
+
+1. `holiday-greeting`: the dog in a handmade scene, then a short clip in which the greeting writes itself into the picture.
+2. `picture-calendar`: twelve months with the same dog, the dates written out first and birthdays marked.
+
+**You end with:** a clip to send, and twelve pages to print.
+
 ## Which skill for what
 
 | You have | You want | Skill |
@@ -61,6 +70,9 @@ Worked examples that chain the media skills. Each one starts from what a person 
 | A storyboard or keyframes | A clip through them | `storyboard-film` |
 | A clip | A longer clip | `continue-shot` |
 | A script or a clip | A voice track | `voiceover` |
+| A name, or a family or pet photo | A card, a Santa message or a song | `holiday-greeting` |
+| A pet, a family or an idea | A calendar for a year, or a countdown | `picture-calendar` |
+| A shop or a brand | A holiday story ad | `holiday-ad` |
 | Anything else | One image, clip, voice line, piece of music, sound effect or transcript | `opper-media` |
 
 ## What the examples share
@@ -68,5 +80,5 @@ Worked examples that chain the media skills. Each one starts from what a person 
 - A plan in words comes first, then the voice if there is one, then stills, then clips. Stills are quick to change; clips are not.
 - A draft is short and low resolution, so you see the idea sooner.
 - The same sentence describes a product or a character in every prompt.
-- Words, logos and interface text are added in your editor, never generated.
+- Words, logos and interface text are added in your editor, never generated. Three skills are the exception, because the words are the piece: a greeting card, a calendar page and the shop sign in a holiday ad.
 - A piece of several clips ends as an edit list. These tools do not join clips yet.
