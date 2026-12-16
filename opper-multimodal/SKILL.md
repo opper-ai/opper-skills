@@ -17,11 +17,11 @@ description: >
 category: sub-skill
 parent: opper
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-16"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"opper-multimodal"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/opper-multimodal/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
+> **Skill version 2026-12-16.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"opper-multimodal"` entry with 2026-12-16. If they differ, read https://skills.opper.ai/opper-multimodal/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > Sub-skill of [`opper`](https://skills.opper.ai/) — start there for discovery and setup guidance.
@@ -154,6 +154,31 @@ curl -s -X POST https://api.opper.ai/v3/audio/generations \
 - **Long tracks**: send `"async": true` to get a `202` + `status_url` and poll it like video.
 - **Response**: `audio.b64_json` (or `file_id` with `store: true`), `lyrics` when the provider writes any, and `usage.cost`.
 
+#### Edit a song by prompt, or build on a recording
+
+Two more capability-gated fields, for example on `gemini/lyria-4`. Find models with `GET /v3/audio/models?capability=audio_editing` or `?capability=reference_audio`.
+
+```python
+import os, requests
+base = "https://api.opper.ai/v3"
+headers = {"Authorization": f"Bearer {os.environ['OPPER_API_KEY']}"}
+
+def music(**body):
+    r = requests.post(f"{base}/audio/generations", headers=headers, timeout=300,
+                      json={"model": "gemini/lyria-4", **body})
+    r.raise_for_status()
+    return r.json()
+
+first = music(prompt="A 45 second gentle folk song about a harbour at dawn", store_song=True)
+edit = music(song=first["song"]["id"], prompt="Add a soft cello under the chorus. Keep the words the same.",
+             store_song=True, format="wav")
+```
+
+- **`song`** takes a `song.id` from an earlier `store_song: true` result. `prompt` says only the change. The answer is a whole new song, billed as one, and the stored song stays as it was. Send `store_song: true` again to edit the result further. It cannot be combined with `audio` or `sections`.
+- **`audio`** takes a recording to build on (`file_<id>`, a public HTTPS URL or a data URI, up to 25 MB). Lyria 4 takes one MP3 or WAV of 3 to 307 seconds with no singing, speech or humming; a recording with vocals answers `400`.
+- **`lyrics` and `plan`**: `lyrics` holds the sung words of a new song. An edit that leaves some sections unchanged has no `lyrics`; its new words are in `plan.text`.
+- **Length and format on Lyria 4**: there is no `duration_seconds`, so ask for a length in the prompt. Formats are `mp3` (the default) and `wav`.
+
 #### Upload, keep and condition a song
 
 Discover `audio_song_storage` (`store_song: true` returns a reusable `song.id`), `audio_upload` (`POST /v3/audio/songs` imports existing audio) and `audio_inpainting` (song references in `sections`). `store_song` and `store` are independent: the former saves an editing reference, the latter a downloadable `file_id`. Songs are bound to the creating organization, project and provider account. Use opaque Opper IDs, never raw provider song IDs or native `parameters.composition_plan` references.
@@ -196,7 +221,7 @@ else:
 - **Limits on ElevenLabs:** at most 30 sections and 600 seconds total. Kept sections take only `song`, `start_ms`, `end_ms`; generated sections take 3000..120000 `duration_ms`. Ranges span at least 50 ms and fit the source; `condition_on` spans at most 30000 ms. Up to 50 positive styles (including `prompt`) and 50 negative styles per generated section. `condition_on.strength`: `low`, `medium`, `high`, `xhigh`; `context_adherence`: `low`, `medium`, `high`. Longer generation still uses a conditioning excerpt of at most 30 seconds.
 - **Charges:** only successful song uploads are charged to customers. Under the current policy, Opper absorbs provider rejection fees, including copyright rejection fees. The complete composed output is billable, including kept sections. `usage.cost` is authoritative. At $0.15/minute, uploading 30 seconds costs $0.075; composing 10 new + 30 kept seconds costs $0.10. Check current model pricing; do not invent a copyright-specific error code.
 - **Lifetime:** positive project retention is required for upload, `store_song` and reuse; zero retention is refused. Song references expire with retention, including shorter current rules. A `store: true` Files copy follows its separate Files lifetime. `GET /v3/audio/songs` lists live references (`data`, `meta.total_count`); `GET /v3/audio/songs/{id}` returns `data` with metadata and a scrubbed plan.
-- **Deletion:** `DELETE /v3/audio/songs/{id}` revokes the Opper reference and removes its local plan; `data.provider_deleted` is `false`. ElevenLabs has no public song deletion API, and its upstream retention duration is unknown. Explain this before uploading; use only audio the user has permission to use.
+- **Deletion:** `DELETE /v3/audio/songs/{id}` revokes the Opper reference and removes its local plan; `data.provider_deleted` says whether the provider's copy went too. It is `true` for Lyria 4. It is `false` for ElevenLabs, which has no public song deletion API and an unknown upstream retention duration. Explain this before uploading; use only audio the user has permission to use.
 - **Long songs:** send `async: true` and poll `status_url`; completed status includes the saved `song` reference. A successful generation can have `store_song_skipped` when reference persistence fails, so check `song` before attempting another edit.
 
 ### Video — `POST /v3/videos` (asynchronous)

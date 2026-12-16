@@ -10,7 +10,7 @@ description: >
   storyboard-film, continue-shot or voiceover.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-16"
 ---
 
 # Opper Media: start here
@@ -54,7 +54,9 @@ Ask for a required one the user has not given.
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
    | Music or sounds fitted to a finished clip | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
    | Words spoken aloud | `generate_speech` (rules: Voices) | `input`, and the `voice` id the user picked from samples |
-   | Music, a jingle or a song | `generate_music` on a music model (`list_media_models` with `type` music) | the music in `prompt` (genre, mood, instruments, tempo); `instrumental` for no singing, or `lyrics` for a song's words; `seconds` for a set length (a model that cannot make it says what it takes). The user judges by ear |
+   | Music, a jingle or a song | `generate_music` on a music model (`list_media_models` with `type` music) | the music in `prompt` (genre, mood, instruments, tempo); `instrumental` for no singing, or `lyrics` for a song's words; `seconds` for a set length (a model that cannot make it says what it takes). With `audio_editing` in `can`, add `store_song` so it can be edited. The user judges by ear |
+   | A change to a song made here | `generate_music` on the same model | the result's `song.id` as `song` (without one, offer a new take); in `prompt` only the change and what must stay; `store_song` again |
+   | Music built on a recording | `generate_music` on a model with `reference_audio` in `can` | it as `audio`, what to do with it in `prompt`; some models refuse singing or speech |
    | A sound effect or background sound | `generate_music` on a sound model (`type` sound) | the sound itself in `prompt`, and `seconds` |
    | What a recording says, or subtitles | `transcribe_audio` with an stt model (one whose `takes.formats` list mp4, for a video) | `audio`; `format` srt or vtt for subtitles |
    | Something made earlier | `list_media_jobs` | |
