@@ -1,0 +1,11 @@
+interface:
+  display_name: "Song ad"
+  short_description: "A song about your product"
+  default_prompt: "Make a catchy 15 second song with pictures for our street food stall."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
