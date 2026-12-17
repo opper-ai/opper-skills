@@ -37,24 +37,24 @@ Ask for a required one the user has not given.
    | The user wants | Recipe |
    |---|---|
    | An ad or promo video for a product | `product-ad` |
-   | A story ad with feeling, for a holiday or any day | `holiday-ad` |
    | A still ad, banner or poster with words on it | `image-ad` |
    | A finished still ad or poster set in motion | `ad-in-motion` |
    | A song about a product, with pictures | `song-ad` |
-   | A person talking to camera about a product | `creator-ad` |
-   | Still photos of a product, or a shop listing set | `product-photos` |
    | Paper cut-outs that move | `paper-collage` |
+   | Still photos of a product, or a shop listing set | `product-photos` |
+   | A person talking to camera about a product | `creator-ad` |
    | A drone (FPV) flight through a place | `fly-through` |
    | A photo brought to life | `animate-photo` |
-   | Their own clip in another look or place | `restyle-video` |
-   | A clip made sharper or bigger | `enhance-video` |
-   | A clip made longer | `continue-shot` |
    | An explainer, tutorial or product walkthrough with narration | `narrated-explainer` |
    | An episode or story with the same characters throughout | `series-episode` |
    | A film that follows a storyboard or set keyframes | `storyboard-film` |
+   | A clip made longer | `continue-shot` |
+   | Their own clip in another look or place | `restyle-video` |
+   | A clip made sharper or bigger | `enhance-video` |
    | Narration for a clip or a script read aloud | `voiceover` |
    | A greeting or card by name: Christmas, Santa, a birthday | `holiday-greeting` |
    | A calendar: twelve months, or a countdown | `picture-calendar` |
+   | A story ad with feeling, for a holiday or any day | `holiday-ad` |
 3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for a go.
 
    | The user wants | Call | Pass |
