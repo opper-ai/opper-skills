@@ -21,14 +21,14 @@ Worked examples that chain the media skills. Each one starts from what a person 
 
 **You end with:** one clip with speech, action and sound, in the shape of the place it runs. Captions and titles, if you want them, go on in your editor.
 
-## 3. An explainer for a feature
+## 3. A walkthrough of a feature
 
-**Say:** "Explain how our booking flow works in 45 seconds. I have five screenshots."
+**Say:** "Show how our booking flow works in 45 seconds. I have five screenshots."
 
-1. `narrated-explainer`, walkthrough lane: one line per screen, in the words on the screen. The screenshots are never sent through a model.
-2. The voice is made first, one file per line. An opening picture is generated; the screens stay as they are.
+1. `product-walkthrough`: one line per step, in the words on the screen. The screenshots are never sent through a model.
+2. The voice is made first, and the pointer, the zooms and the captions are placed on its words.
 
-**You end with:** an edit list (screens, lines, voice files, how long each holds). The parts are joined in your video editor.
+**You end with:** the finished film and its subtitles where your assistant can run code; otherwise the voice files and an edit list (screen, pointer, zoom and seconds per line) for your video editor.
 
 ## 4. A story, then the next episode
 
@@ -75,7 +75,8 @@ Worked examples that chain the media skills. Each one starts from what a person 
 | A product photo or page | A video ad | `product-ad` |
 | A product and a line | A person saying it to camera | `creator-ad` |
 | A photo | The photo, moving | `animate-photo` |
-| A topic, or your screenshots | Narration over pictures | `narrated-explainer` |
+| A topic | Narration over pictures | `narrated-explainer` |
+| Screenshots or a recording of your app | A walkthrough or tutorial | `product-walkthrough` |
 | Characters and a story | An episode, and more episodes | `series-episode` |
 | A storyboard or keyframes | A clip through them | `storyboard-film` |
 | A clip | A longer clip | `continue-shot` |
