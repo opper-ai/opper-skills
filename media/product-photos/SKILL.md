@@ -1,20 +1,21 @@
 ---
 name: product-photos
 description: >
-  Product photo, product shot, packshot, lifestyle shot or listing image. Use
-  when the user wants still pictures of a product for a store listing, a site,
-  a post or a catalogue, from one or more product photos or a description. For
-  a video ad use product-ad; to make one of the stills move use animate-photo.
+  Product photo, product shot, packshot, lifestyle shot, listing image or a
+  full marketplace listing set. Use when the user wants still pictures of a
+  product for a store listing, a site, a post or a catalogue, from one or more
+  product photos or a description. For a still ad with an offer use image-ad;
+  for a video ad use product-ad; to make a still move use animate-photo.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Product photos
 
-A set of product stills from one photo, several photos or a description: three by default (clean, in use, detail).
+A set of product stills from one photo, several photos or a description: three by default (clean, in use, detail), or a shop listing set.
 
-**Not for:** a video (`product-ad`), or a cover or thumbnail with no product in it (`opper-media`).
+**Not for:** a video (`product-ad`), or an ad with an offer on it (`image-ad`), or a cover with no product in it (`opper-media`).
 
 Uses only the Opper Media tools: no shell, no code, no API key. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
 
@@ -25,6 +26,7 @@ Ask for a required one the user has not given.
 - **Product** (required): One product photo, several (other angles, details, the packaging), or a description of the product.
 - **Count**: How many stills. Three by default.
 - **Use**: Where the pictures go, such as a store listing, a site hero or a social post.
+- **Reason**: For a listing set: the main reason people buy it, and facts such as size and material.
 - **Style**: The look, such as clean studio, natural light at home or bold colour.
 - **Shape**: 1:1, 4:5, 16:9 or 9:16.
 
@@ -34,8 +36,16 @@ Ask for a required one the user has not given.
 2. **One still per direction** with `generate_image`. From product photos, pick an image model with `image_edit` in `can` and pass them all as `reference_images`; say the product stays exactly as in the photos: same shape and colours, and its label and logo if it has any. Describe the surface, background, light and camera plainly, with colours as hex values or as light. Wait for the user to pick a direction.
 3. **Fix by editing,** at any point, one change at a time: pass the chosen still as `image` ("same image, identical product; the only change: ...") instead of generating a new one.
 4. **The set,** in the chosen look and in the number asked for. Three is a clean shot on a plain background, the product in use, and a close detail; for more, add angles, settings or uses, and say which before making them. Make each with the product photos and the chosen still as `reference_images`, so product and look hold across the set. The clean shot takes the look's light and colour, not its setting. An angle the photos do not show (the inside, the back) is invented: say so before making it. Show them together.
-5. **Finals.** For the ones the user keeps, pass the still as `image` at a higher `quality` or size ("same image, nothing changed"), so the final is the same picture.
-6. **Offer a next step:** animate one of them, or turn the set into an ad.
+5. **A shop listing set** (five to seven square pictures, when the user sells it on a shop page) is built from **one reason to buy**. Ask for that reason in the buyer's words, and for the facts that are true (size, material, what is in the box); invent no number, rating or award. Plan the set as a table, each picture answering one question, and wait for the OK:
+   - **What is it?** The product alone on pure white, filling about 85 percent, no words, no props: many marketplaces want the first one so, and reject others.
+   - **Why this one?** The reason, large, in two to five words.
+   - **What makes it so?** A close view with two or three short labels pointing at real parts.
+   - **Will it fit me?** The size, beside something known, or with the measure the user gave.
+   - **What is it like to own?** In use, no words.
+   - Then, if there is something to say: the material, the box, the care.
+   Make the first two, then wait: the second sets the background, typeface, text size and margins. Each later one takes the product photo **and** that picture as `reference_images`, "the same set as the second reference". Quote the words exactly, "no other words", nothing closer than a tenth of the width to an edge. Here the words belong to the picture: this is the exception to the rule on added words. The user reads them, and checks every fact, at phone size.
+6. **Finals.** For the ones the user keeps, pass the still as `image` at a higher `quality` or size ("same image, nothing changed"), so the final is the same picture.
+7. **Offer a next step:** animate one of them, or turn the set into an ad.
 
 ## Rules for every step
 
