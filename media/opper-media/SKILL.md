@@ -8,11 +8,11 @@ description: >
   recipe. A bigger piece goes to its own skill: product-ad, image-ad,
   ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
   paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
-  continue-shot, narrated-explainer, series-episode, storyboard-film,
-  voiceover, holiday-greeting or picture-calendar.
+  continue-shot, narrated-explainer, product-walkthrough, series-episode,
+  storyboard-film, voiceover, holiday-greeting or picture-calendar.
 category: media
 metadata:
-  version: "2026-12-17"
+  version: "2026-12-18"
 ---
 
 # Opper Media: start here
@@ -45,7 +45,8 @@ Ask for a required one the user has not given.
    | A person talking to camera about a product | `creator-ad` |
    | A drone (FPV) flight through a place | `fly-through` |
    | A photo brought to life | `animate-photo` |
-   | An explainer, tutorial or product walkthrough with narration | `narrated-explainer` |
+   | A walkthrough, demo or tutorial of an app or product, on its own screens | `product-walkthrough` |
+   | An explainer or how-it-works film with narration | `narrated-explainer` |
    | An episode or story with the same characters throughout | `series-episode` |
    | A film that follows a storyboard or set keyframes | `storyboard-film` |
    | A clip made longer | `continue-shot` |
