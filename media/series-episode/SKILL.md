@@ -8,7 +8,7 @@ description: >
   storyboard-film.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Series episode
@@ -43,7 +43,7 @@ Ask for a required one the user has not given.
 5. **Clips.** Read the model's `notes` if the characters look like real people. Every prompt holds the bible sentences, and its sound line the voice line of each character who speaks.
    - **A scene in one clip:** `reference_images` are the sheets, then the place still; `reference_audios` the voice samples; no `image`, which would be the first frame. The prompt in this order: the seconds, the number of shots and "hard cuts, no fades or dissolves"; the references ("Image 1 is Ida, image 2 is Bruno, for the look only, never on screen. Image 3 is the place. Audio 1 is Ida's voice; do not repeat the words of audio 1."); the bible sentences; the sound line; then `Shot N, A to B seconds: camera, who is where, action. Name, manner: "line"`, with `Hard cut.` on its own line between shots. A small difference from the place still is "Unlike image 3, ...". A character stays where the place still shows them, or the still is remade with them there: words alone break their size.
    - **A shot on its own:** the first frame as `image`, the last as `last_image`, and no sheet, which can turn up as a picture in the clip. The prompt as the Clip prompts rule says, a spoken line as the name, the manner, then the line in quotes, on a model that makes sound. A silent shot says "Nobody speaks."
-6. **Draft, then the rest.** Draft the first clip in which a character speaks, in a close shot; if nobody speaks, the hardest. Show it and ask in the same message for the go on the final resolution (rules: Draft first); wait, then make the rest. One retake a clip without asking; where it mends one fault and adds another, show both takes. Check each clip's spoken words (rules: What you can see). With commands, set the last frame of each scene beside the first of the next and check them against the handover before delivering; without, the user's checklist has a line per scene change naming what must match, and one to check each clip against the sheets.
+6. **Draft, then the rest.** Draft the first clip in which a character speaks, in a close shot; if nobody speaks, the hardest. Show it and ask in the same message for the go on the final resolution (rules: Draft first); wait, then make the rest in order, each handover rewritten from how the clip before really ended (who stands where, what they hold, the light). One retake a clip without asking; where it mends one fault and adds another, show both takes. Check each clip's spoken words (rules: What you can see). With commands, set the last frame of each scene beside the first of the next and check them against the handover before delivering; without, the user's checklist has a line per scene change naming what must match, and one to check each clip against the sheets.
 7. **Deliver** (rules: Joining). If you can run commands, the joined film, with hard cuts, checked (its length, a sheet of frames); if not, the edit list with the handovers. Give the user the bible and the sheet, place still and voice sample links to keep for the next episode; links stop working at their `expires_at`, so the user should save the files and give them back by upload then.
 
 ## Rules for every step

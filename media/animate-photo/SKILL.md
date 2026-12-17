@@ -7,7 +7,7 @@ description: >
   product ad use product-ad.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Animate my photo
@@ -30,10 +30,10 @@ Ask for a required one the user has not given.
 
 1. **Look first.** In one message: say what the photo shows, or ask if it came as a link you cannot see; say the motion you will make (suggest one if they gave none) and whether you will lock the ending (step 4); and ask the length, five seconds if they give none or leave it to you. Wait for the user's OK on the motion, unless they have left it to you. For real people, the People rule applies: ask once, not per photo. For a batch of photos, agree the motion once and run them all without a stop for each.
 2. **Pick a video model** whose `inputs` list `image`, and `last_image` if you will lock the ending. Read its `notes` for what it refuses (some refuse real people) and its `takes` for lengths and resolutions. A photo that should speak a line is another kind of model: make the line with `generate_speech` first, then pass photo and line to one whose `inputs` list `image` and `audio` (search "lip sync"; `needs` says what it cannot work without).
-3. **Do not describe the picture again:** the photo is the first frame, passed as `image`. The prompt (rules: Clip prompts) is the motion and the camera. Write motion as physics: wind-up, movement, settle; hair and cloth lag a moment behind. Say what stays: the same people, faces and clothes, or for scenery the same things in the same shapes and light, the same art style, and nothing new entering.
+3. **Do not describe the picture again:** the photo is the first frame, passed as `image`. The prompt (rules: Clip prompts) is the motion and the camera. Write motion as physics: wind-up, movement, settle; hair and cloth lag a moment behind. Name what never moves or changes, one by one (these faces, the clothes, the house, the art style), and what is **not there yet** in the first frame if something is to appear: unsaid, it shows at once. Nothing else enters.
 4. **Lock the ending only when it must be exact** (eyes closed, turned to camera, a door open). A simple action that fits in the length (a sip and a smile) needs no end frame. Make the last frame by editing the photo with `generate_image` on a model with `image_edit` in `can` (the photo as `image`, "same photo, a moment later: ..."), show it and wait for the user's OK, then pass it as `last_image` to a video model whose `inputs` list `last_image`.
 5. **Make it** at 720p and the agreed length, saying the model, length and resolution in one line first. A lower draft comes first only for a long or risky motion (many seconds, several people, a big change), and then the final is a new take.
-6. **Deliver** the link with the checklist. Offer what is next in one line: another motion, a longer take with `continue-shot`, another model.
+6. **Deliver** the link with the checklist. Wrong twice: change the photo (an edit that frees the hand, more space around the subject) or the motion, not the words. Offer what is next in one line: another motion, a longer take with `continue-shot`, another model.
 
 ## Rules for every step
 
