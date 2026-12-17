@@ -1,0 +1,11 @@
+interface:
+  display_name: "Still ad"
+  short_description: "An ad picture with your words"
+  default_prompt: "Make a square ad and a story for my running shoes: 25% off until 31 January, headline Run the night."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
