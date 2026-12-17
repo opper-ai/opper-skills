@@ -1,0 +1,11 @@
+interface:
+  display_name: "Enhance a video"
+  short_description: "Sharper and bigger clips"
+  default_prompt: "Make this old clip sharper so I can show it on a big screen."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
