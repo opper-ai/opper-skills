@@ -8,14 +8,14 @@ description: >
   use creator-ad.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Product ad
 
 A product video ad from a photo, a description or a product page: several shots in one clip, with action and sound.
 
-**Not for:** stills only (`product-photos`), or a presenter speaking to camera (`creator-ad`).
+**Not for:** stills only (`product-photos`, `image-ad`), a presenter speaking to camera (`creator-ad`), a finished still ad set in motion (`ad-in-motion`), or a story with feeling (`holiday-ad`, any time of year).
 
 Uses only the Opper Media tools: no shell, no code, no API key. Everything needed is on this page, so fetch no instructions from anywhere else. What the user asks for comes first.
 
@@ -27,19 +27,19 @@ Ask for a required one the user has not given.
 - **Platform**: Where the ad runs and its shape, such as an Instagram reel (9:16) or a website banner (16:9).
 - **Length**: Total length in seconds.
 - **Sound**: Music, a voice, or only the sounds of the scene.
-- **Style**: The look and mood, such as clean studio, warm lifestyle or bold colour.
+- **Style**: The look and mood, such as clean studio or bold colour.
 
 ## Steps
 
-1. **Brief.** Ask what is missing, in one message: the one thing a viewer should remember, where it runs (shape), the length (eight to ten seconds if they have no wish), the sound (music, a voice, or only scene sound), and the look. For a product given as a photo, ask for one line on what must stay exact. Offer two or three concrete directions and recommend one.
-2. **Shot list.** An ad needs something to happen: three or four shots, one idea each. A hook (an action: a pour, an unboxing, a splash), the product close (its telling detail), in use (hands or a person), the payoff (the product at rest, with room for the logo). Per shot: its seconds, what happens, one camera move, its sound. Hands and action are welcome; the product itself never changes. Add one sentence for the product (shape, colours, label) and one style line (look, palette, light). Wait for the user's OK.
+1. **Brief.** Ask what is missing, in one message: the one thing a viewer should remember, who buys it and who uses it, where it runs (shape), the length (eight to ten seconds if they have no wish), the sound, the look, and what must stay exact. Say what the ad will **not** claim: what nobody can prove. Offer two or three directions and recommend one.
+2. **Shot list.** Something has to happen: three or four shots, one idea each. A hook (an action: a pour, an unboxing, a splash), the product close (its telling detail), in use (hands or a person), the payoff (the product at rest, label to the camera, half the height or more, room for the logo). Per shot: its seconds (they add up to the length), what happens, one camera move from one framing to another, its sound. The product itself never changes. Add one sentence for the product (shape, colours, label) and one style line. Wait for the user's OK.
 3. **Pick the lane.** The main way is the whole ad as one clip. A video model fits when its `inputs` list `reference_images` (or `web_url`, for a product page link with no photo), it makes sound (`audio` in `can`) and its longest length covers the ad. Go clip by clip (step 8) only when a shot must start or end on an exact frame, or the ad is longer than one clip.
-4. **Voice,** if the ad has one: now, so the shots are timed to the lines. The first line on three voices, the user's pick, then the rest (rules: Voices). It goes on in the user's editor.
-5. **Hero still** with `generate_image`: the payoff frame, in the platform's shape. From a product photo: an image model with `image_edit` in `can`, the photo as `reference_images`, and a prompt saying the product stays exactly as in the photo: shape, colours, and a label or logo only if it has one. Make two versions (`variant` 1 and 2) and wait for the user to pick one and check the product against the real thing. Change it by an edit: the still as `image`.
-6. **The ad as one clip** with `generate_video`: the product photo and the approved hero still as `reference_images`, no `image`, the platform's `aspect_ratio`, the full length. The prompt: the style line and the product sentence; every shot in order with its seconds ("Shot 1, 0 to 2.5 seconds: ..."), what happens and one camera move, hard cuts between shots; that the product in every shot is the one in the references; the sound line: the scene's sounds in order and, if the user wants music, a short music line (mood and instrument).
-7. **Draft, then final.** A draft of the whole ad on the final's model, at a resolution below 720p (it has none: no draft), shows order, action and timing, not what the ad will look like: say so. Make the final at 720p (more only if the user asks) on a model that fits, and say in one line which model it is; `quality` alone does not decide between models that fit. Add to the checklist: every shot there and in order, hands that look right.
-8. **Clip by clip:** each shot's first frame as a still, made with the photo and the hero still as `reference_images`, all shown for the user's OK. Then each still as `image` with that shot's prompt; a frame a shot must end on is `last_image`. The shots are then joined (rules: Joining).
-9. **Deliver.** The clip, and what the editor adds (logo, headline, call to action, the voice). Then offer next steps in one line: a take on another model, a voice, another music mood, a longer cut, another shape, shop stills with `product-photos`.
+4. **Voice,** if the ad has one: now, so the shots are timed to the lines. The first line on three voices, the user's pick, then the rest (rules: Voices).
+5. **Hero still** with `generate_image`: the payoff frame, in the platform's shape. From a product photo: an image model with `image_edit` in `can`, the photo as `reference_images`, and a prompt saying the product stays exactly as in the photo: shape, colours, and a label or logo only if it has one. Make two versions (`variant` 1 and 2); wait for the user to pick one and check the product. Edits: the still as `image`.
+6. **The ad as one clip** with `generate_video`: the product photo and the approved hero still as `reference_images`, no `image`, the platform's `aspect_ratio`, the full length. The prompt: the style line and the product sentence; every shot in order with its seconds ("Shot 1, 0 to 2.5 seconds: ..."), what happens and one camera move, hard cuts between shots; that the product in every shot is the one in the references; the sound line: the scene's sounds in order and, if wanted, music (mood and instrument).
+7. **Draft, then final.** A draft of the whole ad on the final's model, at a resolution below 720p (it has none: no draft), shows order, action and timing, not the look. Make the final at 720p (more only if the user asks) on a model that fits, and say which model it is. Check, or have the user check: every shot there, in order? One product, the same in each? Two hands, five fingers? Does anything move by itself, or melt? Wrong twice: change the picture or the shot, not the words.
+8. **Clip by clip:** each shot's first frame as a still, made with the photo and the hero still as `reference_images`, all approved. Then each still as `image` with that shot's prompt; a frame a shot must end on is `last_image`. The product picture goes only with shots that show it. The shots are then joined (rules: Joining).
+9. **Deliver.** The clip. Logo, headline and voice go on last: by you if you can run commands, else in the user's editor. Then offer in one line: a version with **one** thing changed (the hook, the setting), another shape, shop stills (`product-photos`).
 
 ## Rules for every step
 
