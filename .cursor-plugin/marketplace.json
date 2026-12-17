@@ -12,7 +12,7 @@
     {
       "name": "opper-media",
       "source": "./media",
-      "description": "Make images, video and speech in chat with Opper: the Opper Media tools plus step-by-step recipes for product ads, product photos, creator-style ads, explainers and walkthroughs, series episodes, storyboards, animated photos, longer clips, voiceovers, holiday greetings, calendars and holiday ads. Connects https://api.opper.ai/mcp/media."
+      "description": "Make images, video and speech in chat with Opper: the Opper Media tools plus step-by-step recipes for product ads, still ads, ads in motion, song ads, story ads, creator-style ads, product photos, paper collages, drone flights, animated photos, restyled, sharper and longer clips, explainers and walkthroughs, series episodes, storyboards, voiceovers, holiday greetings and calendars. Connects https://api.opper.ai/mcp/media."
     }
   ]
 }

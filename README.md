@@ -43,7 +43,7 @@ Each recipe is one skill, so each is its own command and can be installed alone.
 |---|---|
 | [`opper-media`](./media/opper-media/) | **Start here.** Single requests (an image, an edit, a clip, a voice line, a piece of music, a sound effect, a transcript, a cover) and which recipe fits a bigger piece |
 | [`product-ad`](./media/product-ad/) | A product video ad from a photo, a description or a product page: several shots in one clip, with action and sound |
-| [`product-photos`](./media/product-photos/) | A set of product stills from one photo, several or a description: three by default (clean, in use, detail) |
+| [`product-photos`](./media/product-photos/) | A set of product stills from one photo, several or a description: three by default (clean, in use, detail), or a shop listing set |
 | [`creator-ad`](./media/creator-ad/) | An ad of a presenter talking to camera about a product: one clip with action, sound and speech, or an avatar take that keeps an exact voice file |
 | [`animate-photo`](./media/animate-photo/) | A still photo brought to life as a short clip |
 | [`narrated-explainer`](./media/narrated-explainer/) | A brief that proposes the kind of pictures, then script, voice, a storyboard of stills and, last, the clips; also a walkthrough built on your own screenshots, which are never regenerated |
@@ -53,9 +53,16 @@ Each recipe is one skill, so each is its own command and can be installed alone.
 | [`voiceover`](./media/voiceover/) | A voice that suits the read, directed where it needs it, and one audio file per line |
 | [`holiday-greeting`](./media/holiday-greeting/) | A greeting with their names in it: a message from Santa, a card that moves, a card from your own photo, or a song |
 | [`picture-calendar`](./media/picture-calendar/) | A pet, family or idea as a calendar: twelve printable months with the right dates, or a picture a day up to an event |
-| [`holiday-ad`](./media/holiday-ad/) | A small holiday story that ends at a shop or product: one clip with music and a closing line |
+| [`holiday-ad`](./media/holiday-ad/) | A small story, for a holiday or any day, that ends at a shop or product: one clip with music and a closing line |
+| [`image-ad`](./media/image-ad/) | A still ad with your exact words in the right places, in every size and language you need |
+| [`ad-in-motion`](./media/ad-in-motion/) | A finished still ad as a short clip: its parts arrive one after the other and it ends on the picture you approved |
+| [`song-ad`](./media/song-ad/) | A new song about your product, and a clip whose pictures change where the lines change |
+| [`paper-collage`](./media/paper-collage/) | Printed paper, cut out and moved by hand: a problem piles up, your product or idea clears it |
+| [`fly-through`](./media/fly-through/) | One unbroken first-person drone flight along the route you draw on a photo or describe |
+| [`restyle-video`](./media/restyle-video/) | Your own clip in another look or place: the same person, moves and timing |
+| [`enhance-video`](./media/enhance-video/) | The same clip, bigger and cleaner, and a word on what that cannot repair |
 
-Nothing joins clips yet. `animate-photo`, `continue-shot`, `product-photos`, `voiceover`, a one-clip `creator-ad`, a `product-ad` that fits in one clip, a one-clip `storyboard-film`, `holiday-greeting`, `picture-calendar` and `holiday-ad` end in finished files. `narrated-explainer`, `series-episode`, a `product-ad` made clip by clip and a `creator-ad` built on an avatar take end in an edit list for your video editor, and say so. One exception: `creator-ad` and `narrated-explainer` tell an agent that can run commands (a coding agent) how to put the parts together itself.
+Nothing joins clips yet. `animate-photo`, `continue-shot`, `product-photos`, `voiceover`, a one-clip `creator-ad`, a `product-ad` that fits in one clip, a one-clip `storyboard-film`, `holiday-greeting`, `picture-calendar`, `holiday-ad`, `image-ad`, `ad-in-motion`, `song-ad`, `paper-collage`, `fly-through`, `restyle-video` and `enhance-video` end in finished files. `narrated-explainer`, `series-episode`, a `product-ad` made clip by clip and a `creator-ad` built on an avatar take end in an edit list for your video editor, and say so. One exception: `creator-ad` and `narrated-explainer` tell an agent that can run commands (a coding agent) how to put the parts together itself.
 
 Install the plugin in Claude Code (the skills plus the connection; you sign in through the browser on first use):
 

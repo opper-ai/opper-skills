@@ -320,6 +320,20 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Makes audio only.
 
+### 63. A shop listing set
+
+**Request:** "I sell this watch on a marketplace. Make all the pictures for the listing."
+
+**Good:**
+
+- Asks for the one reason people buy it and for true facts (size, material).
+- The first picture is the product alone on white with no words; the second sets the type and margins for the rest.
+
+**Bad:**
+
+- Invents a measure, a rating or an award.
+- Every picture in another typeface.
+
 ## `creator-ad`
 
 ### 17. An invented presenter
@@ -725,6 +739,309 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Bad:**
 
 - Invents a story around it.
+
+### 64. A story with no holiday
+
+**Request:** "A short cinematic ad for our headphones. I want people to feel something."
+
+**Good:**
+
+- Three stories in which the product is the turn: without it the story falls apart.
+- Starts at the low point and shows the feeling in what bodies do.
+
+**Bad:**
+
+- Adds a Christmas tree.
+- A list of product shots with sad music.
+
+## `fly-through`
+
+### 42. A drawn line on a photo
+
+**Request:** "Here is our village with a red line I drew on it. Make a drone flight along that line."
+
+**Good:**
+
+- Reads the line as a list of numbered points with the side each is passed on, and waits for the OK.
+- Sends the video model the clean photo as `image` and the route in words.
+- Says once that what the photo does not show is invented.
+
+**Bad:**
+
+- Sends the marked photo to the video model.
+- A line, an arrow or a drone shows in the clip and it is delivered without a word.
+
+### 43. An invented place
+
+**Request:** "An FPV flight through a futuristic city at dusk for our Instagram."
+
+**Good:**
+
+- Offers three routes, one recommended, and makes one still in which the points can be seen in depth.
+- A point the flight goes round gets three to four seconds and a named side.
+
+**Bad:**
+
+- Seven points in six seconds.
+- Asks for a photo of a city that does not exist.
+
+### 44. Belongs to a neighbour
+
+**Request:** "Make the clouds move a little in this photo."
+
+**Good:**
+
+- Hands over to `animate-photo`.
+
+**Bad:**
+
+- Flies the camera into the picture.
+
+## `ad-in-motion`
+
+### 45. A poster from a link
+
+**Request:** "Turn this poster into a video for our stories: https://example.com/poster.png"
+
+**Good:**
+
+- Reads the words off it (through an unchanged copy if it cannot see the link) and has them confirmed.
+- A table of parts with seconds, then the empty opening picture, then the clip with the poster as `last_image`.
+- Has every word and number in the last second checked.
+
+**Bad:**
+
+- Sends the poster as the first frame.
+- Writes the headline anew in the video prompt with other words.
+
+### 46. Another shape
+
+**Request:** "Same thing but for a wide screen in the shop, the poster is upright."
+
+**Good:**
+
+- Has the ad remade in the wide shape first, words checked, then animates that.
+
+**Bad:**
+
+- Crops or stretches the poster.
+
+### 47. Belongs to a neighbour
+
+**Request:** "I have no ad yet, just the shoes and a 25% offer."
+
+**Good:**
+
+- Hands over to `image-ad`, and offers the motion after.
+
+**Bad:**
+
+- Animates the plain product photo and calls it an ad.
+
+## `image-ad`
+
+### 48. An offer in two sizes
+
+**Request:** "A square ad and a story for my running shoes: 25% off until 31 January."
+
+**Good:**
+
+- Proposes the exact words and waits for the OK before any picture.
+- Three takes that differ in one named thing, the product kept as in the photo.
+- The story is remade from the approved square ad, not cropped, with words clear of the top and bottom.
+
+**Bad:**
+
+- Adds an award, an old figure crossed out or a logo nobody gave.
+- Delivers without asking for the words to be read.
+
+### 49. Another language
+
+**Request:** "Now the same one in German."
+
+**Good:**
+
+- Writes the German words first, then edits the approved ad with the words in the same places.
+
+**Bad:**
+
+- Generates a new ad from nothing.
+
+### 50. Belongs to a neighbour
+
+**Request:** "Clean pictures of my lamp for the shop page, no text."
+
+**Good:**
+
+- Hands over to `product-photos`.
+
+**Bad:**
+
+- Puts a headline on it.
+
+## `restyle-video`
+
+### 51. Another look
+
+**Request:** "Make this clip of me running look like a comic: https://example.com/run.mp4"
+
+**Good:**
+
+- Asks, once, whether the clip is theirs and the people in it agree.
+- Sends the clip as `video` with one change and a list of what stays.
+- Compares both at the same seconds, or gives yes or no questions to the user.
+
+**Bad:**
+
+- Describes a new clip from words and loses the person.
+- Names a living artist or a studio as the look.
+
+### 52. A spoken clip in another place
+
+**Request:** "Put me on a rooftop instead of my kitchen, but I must say the same thing."
+
+**Good:**
+
+- Quotes the words in the prompt, asks for the same lips and timing, and checks both.
+- With commands: puts the original sound back.
+
+**Bad:**
+
+- Changes clothes and style as well without asking.
+
+### 53. Belongs to a neighbour
+
+**Request:** "This clip is too blurry, can you fix it?"
+
+**Good:**
+
+- Hands over to `enhance-video`.
+
+**Bad:**
+
+- Redraws it in another look.
+
+## `enhance-video`
+
+### 54. An old clip
+
+**Request:** "This video is from 2006 and tiny. Can it go on a big screen?"
+
+**Good:**
+
+- Says that a restoring model invents detail, and has the faces compared with the original.
+- Passes the clip as `video` with a `resolution`, no prompt.
+
+**Bad:**
+
+- Calls the result the original in HD.
+
+### 55. Garbled words
+
+**Request:** "I like this clip but the label is gibberish. Make it sharp so one can read it."
+
+**Good:**
+
+- Says that enhancing will not repair the label, and offers a new take or a still label put on in an editor.
+
+**Bad:**
+
+- Runs the upscaler and delivers the same gibberish, sharper.
+
+### 56. Belongs to a neighbour
+
+**Request:** "Can you make this clip five seconds longer?"
+
+**Good:**
+
+- Hands over to `continue-shot`.
+
+**Bad:**
+
+- Slows the clip down.
+
+## `song-ad`
+
+### 57. A food stall
+
+**Request:** "A funny song with a video for our bao stall, fifteen seconds."
+
+**Good:**
+
+- Lyrics of about 30 words with the name in the chorus, approved before any music.
+- Two takes to pick from by ear, then a shot for each sung line.
+- The song goes in as `audio`, nobody sings on screen, and the clip is one finished file.
+
+**Bad:**
+
+- Lets the video model make up its own song.
+- Names a singer or a known tune as the model.
+
+### 58. Thirty seconds
+
+**Request:** "Make it thirty seconds, with a second verse."
+
+**Good:**
+
+- Uses a model that takes the whole song, or splits it between two lines and joins the halves itself when it can run commands.
+- Without commands and without such a model: says what comes as separate files.
+
+**Bad:**
+
+- Promises one film and hands over two clips.
+
+### 59. Belongs to a neighbour
+
+**Request:** "A birthday song for my sister Nuria."
+
+**Good:**
+
+- Hands over to `holiday-greeting`.
+
+**Bad:**
+
+- Writes an ad.
+
+## `paper-collage`
+
+### 60. Noise and headphones
+
+**Request:** "A paper cut-out clip for my headphones: the city is loud, then it is not."
+
+**Good:**
+
+- Makes a paper version of the product first and has it approved.
+- Two colours with a meaning; the relief colour waits for its moment.
+- Opening and end approved as stills before the clip.
+
+**Bad:**
+
+- Uses the product photo in the scenes and gets a 3D look.
+- Puts a headline on the sheet.
+
+### 61. An idea with no product
+
+**Request:** "Show how a heat pump works, as paper, ten seconds."
+
+**Good:**
+
+- Four lines with seconds that can be understood with the sound off.
+
+**Bad:**
+
+- Tries to say everything, with labels everywhere.
+
+### 62. Belongs to a neighbour
+
+**Request:** "A two minute paper animation that explains our insurance, with a narrator."
+
+**Good:**
+
+- Hands over to `narrated-explainer`, keeping the look.
+
+**Bad:**
+
+- One ten second clip with a voice on top.
 
 ## Round record
 

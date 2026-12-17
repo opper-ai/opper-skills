@@ -57,11 +57,21 @@ Worked examples that chain the media skills. Each one starts from what a person 
 
 **You end with:** a clip to send, and twelve pages to print.
 
+## 7. One offer, everywhere
+
+**Say:** "25% off my running shoes until 31 January. I need it for the feed, for stories and for the screen in the shop."
+
+1. `image-ad`: the words first, three takes, then the approved one remade as a story and as a wide picture.
+2. `ad-in-motion`: the story and the wide one build themselves up and end on the approved picture.
+3. `song-ad`: a fifteen second song with the name in it, for those who listen.
+
+**You end with:** stills and clips with the same words on them, and a song.
+
 ## Which skill for what
 
 | You have | You want | Skill |
 |---|---|---|
-| A product photo | Shop pictures | `product-photos` |
+| A product photo | Shop pictures, or a listing set | `product-photos` |
 | A product photo or page | A video ad | `product-ad` |
 | A product and a line | A person saying it to camera | `creator-ad` |
 | A photo | The photo, moving | `animate-photo` |
@@ -72,7 +82,14 @@ Worked examples that chain the media skills. Each one starts from what a person 
 | A script or a clip | A voice track | `voiceover` |
 | A name, or a family or pet photo | A card, a Santa message or a song | `holiday-greeting` |
 | A pet, a family or an idea | A calendar for a year, or a countdown | `picture-calendar` |
-| A shop or a brand | A holiday story ad | `holiday-ad` |
+| A shop, a product or a brand | A story ad, for a holiday or any day | `holiday-ad` |
+| An offer or a message | A still ad with the words on it | `image-ad` |
+| A finished still ad | The ad, building itself up | `ad-in-motion` |
+| A product with a name that sings | A song with pictures | `song-ad` |
+| A problem your product takes away | Paper cut-outs that tell it | `paper-collage` |
+| A photo of a place, or an idea of one | A drone flight through it | `fly-through` |
+| Your own clip | The same clip in another look or place | `restyle-video` |
+| A small or soft clip | The same clip, sharper | `enhance-video` |
 | Anything else | One image, clip, voice line, piece of music, sound effect or transcript | `opper-media` |
 
 ## What the examples share
@@ -80,5 +97,5 @@ Worked examples that chain the media skills. Each one starts from what a person 
 - A plan in words comes first, then the voice if there is one, then stills, then clips. Stills are quick to change; clips are not.
 - A draft is short and low resolution, so you see the idea sooner.
 - The same sentence describes a product or a character in every prompt.
-- Words, logos and interface text are added in your editor, never generated. Three skills are the exception, because the words are the piece: a greeting card, a calendar page and the shop sign in a holiday ad.
+- Words, logos and interface text are added in your editor, never generated. A few skills are the exception, because the words are the piece: a greeting card, a calendar page, the shop sign in a story ad, a still ad and the pictures of a listing set.
 - A piece of several clips ends as an edit list. These tools do not join clips yet.

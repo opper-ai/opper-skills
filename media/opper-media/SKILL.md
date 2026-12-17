@@ -5,13 +5,14 @@ description: >
   Opper Media tools: the place to start. Use when the user wants to make, edit
   or animate a picture, make a clip, a voice line, a piece of music, a sound
   effect, subtitles or a cover image, or mentions Opper Media without naming a
-  recipe. A bigger piece goes to its own skill: product-ad, product-photos,
-  creator-ad, animate-photo, narrated-explainer, series-episode,
-  storyboard-film, continue-shot, voiceover, holiday-greeting,
-  picture-calendar or holiday-ad.
+  recipe. A bigger piece goes to its own skill: product-ad, image-ad,
+  ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
+  paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
+  continue-shot, narrated-explainer, series-episode, storyboard-film,
+  voiceover, holiday-greeting or picture-calendar.
 category: media
 metadata:
-  version: "2026-12-16.2"
+  version: "2026-12-17"
 ---
 
 # Opper Media: start here
@@ -36,17 +37,24 @@ Ask for a required one the user has not given.
    | The user wants | Recipe |
    |---|---|
    | An ad or promo video for a product | `product-ad` |
-   | Still photos of a product for a store, site or post | `product-photos` |
+   | A story ad with feeling, for a holiday or any day | `holiday-ad` |
+   | A still ad, banner or poster with words on it | `image-ad` |
+   | A finished still ad or poster set in motion | `ad-in-motion` |
+   | A song about a product, with pictures | `song-ad` |
    | A person talking to camera about a product | `creator-ad` |
+   | Still photos of a product, or a shop listing set | `product-photos` |
+   | Paper cut-outs that move | `paper-collage` |
+   | A drone (FPV) flight through a place | `fly-through` |
    | A photo brought to life | `animate-photo` |
+   | Their own clip in another look or place | `restyle-video` |
+   | A clip made sharper or bigger | `enhance-video` |
+   | A clip made longer | `continue-shot` |
    | An explainer, tutorial or product walkthrough with narration | `narrated-explainer` |
    | An episode or story with the same characters throughout | `series-episode` |
    | A film that follows a storyboard or set keyframes | `storyboard-film` |
-   | A clip made longer | `continue-shot` |
    | Narration for a clip or a script read aloud | `voiceover` |
    | A greeting or card by name: Christmas, Santa, a birthday | `holiday-greeting` |
    | A calendar: twelve months, or a countdown | `picture-calendar` |
-   | A Christmas or holiday story ad for a business | `holiday-ad` |
 3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for a go.
 
    | The user wants | Call | Pass |
@@ -54,9 +62,13 @@ Ask for a required one the user has not given.
    | A new image | `generate_image` | `prompt`, and `aspect_ratio` or `size` |
    | A change to an image, or the same scene in other light or weather | `generate_image` on a model with `image_edit` in `can` | the image as `image`; "same image; the only change: ..." |
    | An image of this product, person or style | `generate_image` on a model with `image_edit` in `can` | their picture as `reference_images`; say what must stay exact |
+   | The background gone (a cut-out), or a short GIF | `generate_image` on a model whose `takes.parameters` list `background`, `frame_count` | the image as `image`; `parameters`: `background` "transparent" with `output_format` "png"; or `output_format` "gif" with `frame_count`, `size` "auto" |
+   | More picture around a picture | `generate_image` (`search` expand) | it as `image`, in `prompt` what carries on, how much per side in `parameters` (0.4 is 40 percent) |
    | A clip from words | `generate_video` | `prompt`, `seconds`, `resolution`, `aspect_ratio` |
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
    | Music or sounds fitted to a finished clip | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
+   | A talking video in another language | `generate_video` (`search` dubbing) | the clip as `video`, `target_language` in `parameters` |
+   | A wide talking video made upright | `generate_video` (`search` reframe) | the clip as `video` |
    | Words spoken aloud | `generate_speech` (rules: Voices) | `input`, and the `voice` id the user picked from samples |
    | Music, a jingle or a song | `generate_music` on a music model (`list_media_models` with `type` music) | the music in `prompt` (genre, mood, instruments, tempo); `instrumental` for no singing, or `lyrics` for a song's words; `seconds` for a set length (a model that cannot make it says what it takes). With `audio_editing` in `can`, add `store_song` so it can be edited. The user judges by ear |
    | A change to a song made here | `generate_music` on the same model | the result's `song.id` as `song` (without one, offer a new take); in `prompt` only the change and what must stay; `store_song` again |
@@ -70,7 +82,7 @@ Ask for a required one the user has not given.
    - Write one fixed sentence for each subject and one for the style, and paste them word for word into every prompt.
    - For a likeness (a product, a person, a place), pass a picture as a reference before reaching for more words, and make each later picture from an earlier one so the look holds.
    - When a job fails, the error names what the model refused. Change that, or pick another model; never resend it as is. A refusal over content is final on any model: tell the user.
-5. **A cover, thumbnail, poster or banner.** Where it goes sets the shape (9:16 reel cover, 16:9 thumbnail, 1:1 post). One clear subject, strong contrast, simple shapes that read when small, and empty space where the title will sit. Make two or three versions, let the user pick, and fix details by editing the chosen one.
+5. **A cover or thumbnail** (a poster or banner with words: `image-ad`). Where it goes sets the shape (9:16 reel cover, 16:9 thumbnail, 1:1 post). One clear subject, strong contrast, simple shapes that read when small, and empty space where the title will sit. Make two or three versions, let the user pick, and fix details by editing the chosen one.
 6. **Offer the next step:** animate the image, add a voice or music, or turn it into one of the recipes above.
 
 ## Rules for every step
