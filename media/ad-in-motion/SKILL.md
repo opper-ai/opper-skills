@@ -35,7 +35,7 @@ Ask for a required one the user has not given.
 2. **The plan,** a short table: part, how it arrives, its seconds. What stays from the start (the stage); then the product, what stands around it, the headline, the badge, the small lines; then at least a second with all of it still. Two ways, each as one sentence; recommend the one that suits the ad:
    - **Quiet:** the product is set down, light slides, steam rises, the words fade in.
    - **Playful:** one idea with weight in it: shoes land in the puddle and it splashes; buns drop into the steamer one by one and the stack wobbles. One idea, not five.
-   A small name on a falling product can garble on its way down. If it must read all the time, the product stands there from the start. Wait for the user's OK.
+   In a low draft a small name on a falling product garbles on its way down; a final at 1080p kept it readable in our trial. If it must be sure, the product stands there from the start. Wait for the user's OK.
 3. **The opening picture:** edit the ad (the ad as `image`, in its own shape): "Edit this finished advert into its empty opening frame. Take away:" and name every part that will arrive, each text, and the shadows, reflections and splashes they cause. "What stays exactly as it is, in the same place:" and name the rest. "Nothing new is added. No words." Show both links: is anything left over, has the stage moved?
 4. **The clip** with `generate_video` on a model whose `inputs` list `last_image`: the opening picture as `image`, the ad as `last_image`. The prompt, in this order:
    - "A finished advert builds itself from an empty stage." Then what is **not** there in the first frame, named one by one: what is not said to be missing may show at once, and the reveal is gone.
