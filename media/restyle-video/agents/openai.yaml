@@ -1,0 +1,11 @@
+interface:
+  display_name: "Restyle a video"
+  short_description: "Your clip in a new look"
+  default_prompt: "Make my running clip look like an inked comic, with the same moves."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
