@@ -1,0 +1,11 @@
+interface:
+  display_name: "Paper collage"
+  short_description: "Paper cut-outs that move"
+  default_prompt: "Make a paper cut-out clip about my headphones: city noise piles up, then they clear it."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
