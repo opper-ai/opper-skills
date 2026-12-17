@@ -1,0 +1,11 @@
+interface:
+  display_name: "Fly-through"
+  short_description: "A drone flight along your route"
+  default_prompt: "Fly a drone through the village in my photo: down the lane, round the church tower, under the bridge."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
