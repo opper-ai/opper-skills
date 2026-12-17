@@ -1,19 +1,19 @@
 ---
 name: holiday-ad
 description: >
-  Christmas ad, holiday commercial, festive campaign spot, Black Friday, New
-  Year or Valentine's video for a shop, cafe, brand or event. Use when the user
-  wants a short story that ends on their business, with feeling, music and a
-  closing line. For an ad that shows a product in action with no story use
+  Story ad, cinematic ad, emotional brand film, Christmas ad, holiday
+  commercial, Black Friday or Valentine's video for a product, shop, cafe or
+  event, at any time of year. Use when the user wants a short story that ends
+  on their product or business, with feeling, music and a closing line. For an ad that shows a product in action with no story use
   product-ad; for a personal greeting use holiday-greeting.
 category: media
 metadata:
-  version: "2026-12-16"
+  version: "2026-12-17"
 ---
 
-# Holiday ad
+# Story ad, for a holiday or any day
 
-A small holiday story that ends at your shop or product: one finished clip with music and a closing line.
+A small story, for a holiday or any day of the year, that ends at your shop or product: one finished clip with music and a closing line.
 
 **Not for:** a product shown in action with no story (`product-ad`), or a greeting to a person (`holiday-greeting`).
 
@@ -23,7 +23,7 @@ Uses only the Opper Media tools: no shell, no code, no API key. Everything neede
 
 Ask for a required one the user has not given.
 
-- **Business** (required): The shop, cafe, brand or event, and what it is known for.
+- **Business** (required): The product, shop, cafe, brand or event, and what it is known for.
 - **Message**: What people should do or know, such as order by the 20th or open on Christmas Eve.
 - **Photo**: The product, the shop front or the place: a link or an upload.
 - **Platform**: Where it runs and its shape, such as a reel (9:16) or a website (16:9).
@@ -32,16 +32,16 @@ Ask for a required one the user has not given.
 
 ## Steps
 
-1. **Brief in one message.** Ask what it is known for, what people should do after watching, for a photo, and for the place it runs; offer three story ideas in two sentences each, one recommended, with guesses marked as guesses. A story: someone wants a small thing, something is in the way, and what the business makes or does is how it turns out well. One feeling (warm, funny, a little sad then warm). Not a list of products with bells on it. One character people want to follow (a child, an old neighbour, a lost dog) beats a crowd. 15 seconds and 9:16 unless they say otherwise. Only what is true of the business: no invented offer, award or date. Another company's holiday film, character or song is not copied. No photo of the shop: say the one in the ad is made up, and lean to a handmade look (felt, clay), which nobody takes for the real place.
-2. **Story and closing line.** A 15 second story with one place in it is filmed as one unbroken take, the camera floating from the want to the business: it looks paid for, where five short shots with hard cuts look like a slideshow. So set it at the door: the obstacle and the turn happen in front of the shop. Write four beats with their seconds (the want, the obstacle, the turn in close-up, the business), one camera path through them, and the closing line: one or two short sentences of at most 14 words with the name in it, in the user's language, the first about the story ("Some hearts just need a little icing"), not only the offer. A story that needs two places, or 30 seconds: two takes, joined by a match in movement. Show it and wait for the user's OK.
+1. **Brief in one message.** Ask what it is known for, what people should do after watching, for a photo, and for the place it runs; offer three story ideas in two sentences each, one recommended, guesses marked as guesses. A story: someone wants a small thing, something is in the way, and what the business makes or does is the turn. Take the product out: if the story still works, it is the wrong story. Start at the low point (the dog shakes under the table in the storm). One feeling, theirs to choose: warm, funny, tense then relieved, quiet. No holiday unless named. One character to follow (a child, an old neighbour, a dog) beats a crowd. 15 seconds, 9:16 unless they say otherwise. Only what is true of the business: no invented offer, award or date. No other company's film, character or song is copied. No photo of the shop: say the one in the ad is made up, and lean to a handmade look (felt).
+2. **Story and closing line.** A 15 second story with one place in it is filmed as one unbroken take, the camera floating from the want to the business: it looks paid for, where five short shots look like a slideshow. So keep it where the turn can happen: in front of the shop, or in the one room where the product is used. Write four beats with their seconds (the want, the obstacle, the turn in close-up, the business or product), feelings as what a body does (ears flat, a hand that stops), not as their names, one camera path through them, and the closing line: one or two short sentences of at most 14 words with the name in it, in the user's language, the first about the story ("Some hearts just need a little icing"). A story that needs two places, or 30 seconds: two takes, joined by a match in movement. Show it and wait for the user's OK.
 3. **Three stills** in the ad's shape (9:16 is 1152x2048) and one look:
    - **The cast** first: everyone in the story in one picture, full figure, in their clothes, on a plain ground. Filmed, invented people: on an image model the video model accepts people from (`notes`); puppets and drawings: any image model.
-   - **The last frame:** the shop or product at its best with the cast in front of it, the thing that was mended or made in their hands, and the name on something real in the scene (the sign over the door, the box, the bag), quoted exactly, "no other text". The cast and a user's photo go in as `reference_images`. Here the name belongs to the picture: this is the exception to the rule on added words.
-   - **The first frame,** with the other two as `reference_images`: the same street and light, the cast with what they want, the door of the shop in view.
+   - **The last frame:** the shop or product at its best and large, with the cast, the thing that was mended or made in their hands, and the name on something real in the scene (the sign, the box, the product itself), quoted exactly, "no other text". The cast and a user's photo go in as `reference_images`. Here the name belongs to the picture: this is the exception to the rule on added words.
+   - **The first frame,** with the other two as `reference_images`: the same place and light, the cast with what they want, and the door of the shop, or the product waiting unused, in view.
    Check the name letter by letter, show them together and wait for the user's OK.
 4. **The voice and the music,** apart from the clip: a line spoken by a video model sounds flat. Three samples of the closing line (see Voices), a warm storyteller read, directed ("[warm, smiling, close to the microphone]"), and the user picks. Music on a music model, instrumental, the clip's length plus 3 seconds, with its turns by the second: light for the want, a hush at the obstacle, growing through the turn, full at the business, a resolved last chord. All new, no known tune.
-5. **The take** with `generate_video`: the first frame as `image`, the last as `last_image`, the full length, 720p, on a model with `last_frame` in `can`; `kling:sg/kling-4.0` keeps it unbroken best (`bytedance:ap/seedance-2.5` may slip in a cut). The prompt, in this order: "One single unbroken camera take, no cuts", the look in one sentence; the camera floating slowly the whole time; each beat in order with who does what; the turn close up and finished in view (the halves pushed together, one line of icing down the crack), "whole again and stays whole"; the glide backwards until the whole front and its sign are in view; only the sounds of the scene, "no music, no speech". No low draft for one clip of 15 seconds: say the model, length and resolution in one line and make it.
-6. **Check, put together and deliver.** If you can run commands, look at a strip of frames: a cut, the break, the turn finished, the sign. One retake with one change if something is wrong. Then put it together with ffmpeg: the first sentence over the turn, the name as the sign comes into view, the music under the voice and turned down while it speaks, the scene's sounds low, and the clip's own sound left out wherever the model added music. Check the line with `transcribe_audio`, giving no hint of the name. If you cannot run commands, give the clip, the voice file and the music file with the second each one starts. Ask the user: does it flow, is the turn clear, is the voice right, is the name said right? With the clip, give a line of post text with the name, the offer and the date in writing, since many watch with the sound off. Offer in one line: another shape, the same story for New Year, the cast as a greeting to customers (`holiday-greeting`).
+5. **The take** with `generate_video`: the first frame as `image`, the last as `last_image`, the full length, 720p, on a model with `last_frame` in `can`; `kling:sg/kling-4.0` keeps it unbroken best (`bytedance:ap/seedance-2.5` may slip in a cut). The prompt, in this order: "One single unbroken camera take, no cuts", the look in one sentence; the camera floating slowly the whole time; each beat in order with who does what; the turn close up and finished in view (the halves pushed together, one line of icing down the crack), "whole again and stays whole"; the glide until the whole front and its sign, or the product, is in view and holds; only the sounds of the scene, "no music, no speech". No low draft for one clip of 15 seconds: say the model, length and resolution in one line and make it.
+6. **Check, put together and deliver.** If you can run commands, look at a strip of frames: a cut, the break, the turn finished, the sign. One retake with one change if something is wrong. Then put it together with ffmpeg: the first sentence over the turn, the name as the sign comes into view, the music under the voice and turned down while it speaks, the scene's sounds low, and the clip's own sound left out wherever the model added music. Check the line with `transcribe_audio`, giving no hint of the name. If you cannot run commands, give the clip, the voice file and the music file with the second each one starts. Ask the user: does it flow, is the turn clear, is the voice right, is the name said right? With the clip, give a line of post text with the name, the offer and the date: many watch with the sound off. Offer in one line: another shape, the same story for another season, the cast as a greeting to customers (`holiday-greeting`).
 
 ## Rules for every step
 
