@@ -8,7 +8,7 @@ description: >
   holiday-ad; for a calendar use picture-calendar.
 category: media
 metadata:
-  version: "2026-12-16"
+  version: "2026-12-17"
 ---
 
 # Holiday greeting
@@ -45,7 +45,7 @@ Ask for a required one the user has not given.
 3. **Message from Santa.** A still first: an invented face (no actor, no film's character), chest up, facing the camera, in a room that tells the story, both hands low in the frame with space beside him for a wave. Show it and wait for the OK. Then one clip with the still as `image`, on a model that makes speech: what he does with its seconds (his face lights up as he sees them; he speaks; he waves inside the frame), the voice described (deep, warm, slow) with the accent the user's spelling suggests (Mum: British), how the name sounds ("Maya, said MY-ah"), the words in quotes, one slow push-in, the sounds of the room, no music. His voice comes from the clip's model: no voice samples. The pair known to work is `bytedance:ap/seedream-5-pro` for the still and `bytedance:ap/seedance-2.5` for the clip.
 4. **Card.** The detail supplies the action or the material: for a dog that steals socks, the yarn of a stolen sock writes the words.
    - **The card:** one still with the words in it, quoted exactly, made of something from the scene (yarn, icing, fairy lights, footprints in snow), in clear space in the upper third, "no other text". If it will move: `output_format` "jpeg" in `parameters`, here and for the opening, as large PNG frames can fail. Here the words belong to the picture: this is the exception to the rule on added words. Read them letter by letter, show the card and wait for the OK. For a picture only, this is the end.
-   - **The opening:** the card as `image`, edited: the words gone, the space empty, the characters a few seconds earlier (small and further off, mid-step). It must differ from the card in more than the words, or little will move.
+   - **The opening:** the card as `image`, edited: the words gone, the space empty, the characters a few seconds earlier (small and further off, mid-step). It must differ from the card in more than the words, or little will move; the prompt says which words are not there yet.
    - **The clip:** 8 seconds, the opening as `image`, the card as `last_image`, on a model whose `inputs` list `last_image` and which makes sound. To second 3 the characters act; from 3 to 6 the words form, left to right, out of their material, and the characters notice; from 6 they are complete and still. Locked off. Name what stays the same about the characters all through (which ear is up). Sound: the scene, and a soft new tune that suits the occasion (a music box, sleigh bells).
 5. **Card from a photo.** As step 4, with the photo as `reference_images` for the card and a handmade look by default (felt, clay, storybook paint), which keeps the likeness without pretending to be a photo. Name what must stay (coat, ears, glasses, hair, how many people).
 6. **Song.** `generate_music` on a music model with `lyrics` under [Verse] and [Chorus]: eight short lines for 30 seconds, since a model fills empty time with words of its own. New words and a new tune, never an existing song's. On a model that takes `seconds`. Check the words with `transcribe_audio`, and make it again once if a line is missing or added. Then one card picture as in step 4, no wait. If you can run commands, put the picture and the song into one video file, so it can be sent as one thing.

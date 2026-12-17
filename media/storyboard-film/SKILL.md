@@ -8,7 +8,7 @@ description: >
   to lengthen an existing clip use continue-shot.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Storyboard to film
@@ -37,9 +37,9 @@ Ask for a required one the user has not given.
 5. **Choose how the frames become film,** from the video models' rows:
    - Two keyframes: a model whose `inputs` list `last_image`. The first is `image`, the last is `last_image`.
    - Three or more in one clip: a model whose `takes.parameters` list `middle_frames`. First and last as above, and the frames between as `parameters: {"middle_frames": ["<url>", ...]}` in storyboard order; in the prompt, call them @middle_1, @middle_2.
-   - Otherwise, or for a piece longer than one clip: one clip per pair of neighbouring keyframes, each clip's `last_image` being the next clip's `image`. The joins then match in position, though not in speed.
-6. **Write the clip prompt** as the Clip prompts rule says, with a timeline that follows the storyboard ("0 to 2 s: ...; at 2 s the frame matches the second keyframe") and the fixed sentences as what must stay the same. Middle frames carry no times (the model takes them in order), so the timeline alone places them: give every stretch between two keyframes something to do, a hold included ("0 to 3 s: the fox stays fast asleep"), and name the middle of an action as the moment its frame is matched; an empty stretch brings the next frame early.
-7. **Draft, then final.** Draft at the lowest resolution; where that is already the final's, an approved draft is the film: say so first, and make a second take only to change something. A keyframe is reached if it comes within half a second of its time: if you can run commands, set the frame at each storyboard time beside that keyframe's still; if not, tell the user to scrub to each time and compare with the still of that number. Wait for their word, then the final, if one is still needed.
+   - Otherwise, or for a piece longer than one clip: one clip per pair of neighbouring keyframes, each clip's `last_image` being the next clip's `image`. The joins then match in position, not in speed.
+6. **Write the clip prompt** as the Clip prompts rule says, with a timeline that follows the storyboard ("0 to 2 s: ...; at 2 s the frame matches the second keyframe") and the fixed sentences as what must stay the same. Name what is not there yet in the first frame: unsaid, it shows at once. Middle frames carry no times (the model takes them in order), so the timeline alone places them: give every stretch between two keyframes something to do, a hold included ("0 to 3 s: the fox stays fast asleep"), and name the middle of an action as the moment its frame is matched; an empty stretch brings the next frame early.
+7. **Draft, then final.** Draft at the lowest resolution; where that is already the final's, an approved draft is the film: say so first. A keyframe is reached if it comes within half a second of its time: if you can run commands, set the frame at each storyboard time beside that keyframe's still; if not, tell the user to scrub to each time and compare with the still of that number. Wait for their word, then the final, if needed. A keyframe missed twice: change its still or its time, not the words.
 8. **Deliver.** When the keyframes fit one clip, that clip is the film. A longer piece is the clips in order with the storyboard times, joined as the Joining rule says.
 
 ## Rules for every step

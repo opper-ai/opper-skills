@@ -7,7 +7,7 @@ description: >
   presenter use product-ad; for a voice with no face use voiceover.
 category: media
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 # Creator-style ad
@@ -35,7 +35,7 @@ Ask for a required one the user has not given.
 
 1. **Brief.** A voice recording the user brings comes first: `transcribe_audio` it, since its words are the script and its length the ad's, show the words, and ask who it sounds like (you cannot hear it). Then one short message, asking only what the request leaves open: the length; where it runs (shape); the kind of read, and whether a voice that sounds like the one they pick from samples is fine or the exact voice file must be heard; yes or no to captions, to on-screen text and to music; and for a product given only in words, a photo if there is one and what it does.
 2. **Pick the recipe.** *One clip* (steps 4 to 6) is the default: the video model speaks the lines itself, in a voice like the one chosen, with action, sound and music. *Avatar* (steps 7 to 10) when the exact voice file must be heard, or the presenter is a given photo of a real person who agreed. Never give a speech file to a video model without `lip_sync` in `can`: it does not follow the words. Never ask an avatar model to walk or change scene; nothing new comes into her hands, and nothing crosses her face.
-3. **Script,** in the shape of an ad: a hook in the first seconds, the problem, the product, proof, a call to action. Plain spoken words, about 2.5 a second, and only claims the user can stand behind. An avatar take holds at most 14 seconds of speech, so a longer script is cut into takes at sentence ends. Wait for the user's OK; a recording confirmed in step 1 needs none.
+3. **Script,** in the shape of an ad: a hook in the first seconds, the problem, the product, proof, a call to action. Plain spoken words, about 2.5 a second, and only claims the user can stand behind: say which you left out. An avatar take holds at most 14 seconds of speech, so a longer script is cut into takes at sentence ends. Wait for the user's OK; a recording confirmed in step 1 needs none.
 
 **One clip,** on `bytedance:ap/seedance-2.5`:
 
