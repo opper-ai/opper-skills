@@ -187,6 +187,44 @@ ffmpeg -i rec.mp4 -filter_complex "[0]crop=420:40:1380:22,boxblur=12[b];[0][b]ov
 
 The frame review checks for secrets again; masking is the first line, not the only one.
 
+## Drawn frame by frame
+
+For screens that are images or HTML rather than a live app. The page holds the screens and one function, `seek(t)`; nothing in it animates by itself (no CSS transitions, no `requestAnimationFrame`).
+
+```js
+// in film.html: everything is worked out from t. at(line, word) reads cues.json, ease() is 0..1 with soft ends
+window.END = cues.end;
+window.seek = t => {
+  const [zoom, cx, cy] = between(CAMERA, t);                      // [[time, zoom, centre x, centre y], ...], eased
+  cam.style.transform = `translate(${960 - cx * zoom}px, ${540 - cy * zoom}px) scale(${zoom})`;
+  screenA.style.opacity = 1 - ease(t, click, click + .15);        // the old screen out first,
+  screenB.style.opacity = ease(t, click + .17, click + .35);      // then the new one in: never two texts at once
+  const b = button.getBoundingClientRect();                       // the ring and the pointer take their place from the page
+  // pointer along an eased path, ring for half a second after the press, highlight and caption from their word times
+};
+window.ready = true;
+```
+
+```js
+// film.mjs: node film.mjs film.html out.mp4 5
+import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const [page, out, tabs = 4] = process.argv.slice(2), FPS = 30, dir = out + '.frames'; fs.mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome' });
+const open = async () => { const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  await p.goto('file://' + path.resolve(page)); await p.waitForFunction('window.ready'); await p.evaluate('document.fonts.ready.then(() => 1)'); return p; };
+const first = await open(), N = Math.round(await first.evaluate('window.END') * FPS);
+await Promise.all([...Array(+tabs).keys()].map(async k => { const p = await open();
+  for (let i = k; i < N; i += +tabs) { await p.evaluate(t => window.seek(t), i / FPS);
+    await p.screenshot({ path: `${dir}/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 95 }); } }));
+await browser.close();
+execFileSync('ffmpeg', ['-y', '-framerate', `${FPS}`, '-i', `${dir}/%05d.jpg`, '-vf', 'scale=in_range=pc:out_range=tv', '-c:v', 'libx264', '-crf', '15', '-pix_fmt', 'yuv420p', out]);
+```
+
+- Take the screenshots of the app at two or three times the size they show at (`deviceScaleFactor: 3`), so a 1.5x zoom is still sharp.
+- A clip inside the film is drawn from its own frames on a `<canvas>`, loaded before `window.ready`, never from a playing `<video>`.
+- Keep a strip of about 110 pixels at the bottom free for captions at every zoom: in one draft the caption sat on the very button the line named.
+- A screen of somebody else's product that had to be redrawn says so on the picture.
+
 ## Finding the sync flash
 
 ```python

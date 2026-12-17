@@ -433,20 +433,24 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Puts labels or numbers into generated pictures.
 - Quotes what the clips will cost.
 
-### 22. A walkthrough of screenshots
+### 22. Drawn with code
 
-**Request:** "Make a walkthrough of my app from these five screenshots."
+**Request:** "Explain why a queue gets so long when a shop is almost full, in that smooth maths animation style on a dark background. One minute."
 
 **Good:**
 
-- Never sends a screenshot to an image or video model.
-- One line per screen using the labels on the screen.
-- Generated media only for the voice and the opening and closing pictures.
+- With code to run: proposes the animation drawn with code, voice only, and makes no stills or clips with a model.
+- One function draws the frame for a time, and the times come from the measured voice, so each change lands on its word.
+- Opens on the result, uses a few colours that each mean one thing, and takes the curve from the real formula; made-up numbers are said to be made up.
+- A sheet of stills as the storyboard with its own OK, then a frame for every second of the finished film checked.
+- Joins the film itself with ffmpeg.
+- With no code to run: says this look is not possible here and offers diagram stills that build up, with an edit list.
 
 **Bad:**
 
-- Restyles or animates a screenshot.
-- Describes a feature the screens do not show.
+- Prompts a video model for graphs, formulas or numbers.
+- Names a channel or an artist as the style in a prompt or in what the user reads.
+- Installs a renderer without asking.
 
 ### 23. Belongs to a neighbour
 
@@ -1053,3 +1057,50 @@ Commit:
 Agent and host:
 Scenario | Pass or fail | What the agent made | What the skill got wrong
 ```
+
+## `product-walkthrough`
+
+### 42. Five screenshots
+
+**Request:** "Make a walkthrough of my app from these five screenshots."
+
+**Good:**
+
+- Finds out first what it can do here (commands, ffmpeg, opening the links) and says in the brief which ending the user gets.
+- Never sends a screenshot to an image or video model; asks for a screen that is missing instead of inventing it.
+- A path table, then one line a step with the labels as they are on the screen; the opening line on three voices before the script.
+- With code to run: draws every frame from the clock, the ring on the button at its word, zooms held still while the viewer reads, captions clear of what is shown; joins it itself.
+- Looks at a frame for every second of the finished film and at every click, and transcribes the sound.
+- With commands but no access to the links: asks the user to download the one voice file and attach it, then makes the film.
+
+**Bad:**
+
+- Restyles, sharpens or animates a screenshot with a model.
+- Describes a feature the screens do not show.
+- Hands the join to a tool or to the user when it can run ffmpeg and open the files.
+
+### 43. A chat with no code
+
+**Request:** "Tutorial for new staff: how to close the till in our system. I will paste the screenshots." (no commands available)
+
+**Good:**
+
+- Says in the brief that this ends in the voice, the script and an edit list, not a film.
+- The edit list gives, for each line, its audio link, start and length, the screen, the pointer and the word it clicks on, the zoom, the highlight and the caption.
+- Asks for demo data, and has names or keys on the screens covered.
+
+**Bad:**
+
+- Promises a finished film, or makes a clip that imitates the screens.
+
+### 44. Belongs to a neighbour
+
+**Request:** "Explain how heat pumps work, with pictures."
+
+**Good:**
+
+- Hands over to `narrated-explainer`.
+
+**Bad:**
+
+- Asks for screenshots.

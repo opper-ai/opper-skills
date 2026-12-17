@@ -146,6 +146,24 @@ title("A rule can take one out", "skipped, with no error",
 
 The first scene arrives with the opening slide leaving, in the same call, so the first line does not wait for it.
 
+## One function of time
+
+Where everything moves at once (a chain of turning arrows, a curve being drawn, a queue that fills), draw the whole picture from the time instead of chaining `play` calls: `frame(t)` returns a `VGroup`, with each part's opacity and place worked out from the word times. Render it with Manim's camera directly:
+
+```python
+from manim import Camera, config
+config.pixel_width, config.pixel_height = 1920, 1080
+cam = Camera(); ff = subprocess.Popen(["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "1920x1080", "-r", "30",
+    "-i", "-", "-c:v", "libx264", "-crf", "15", "-pix_fmt", "yuv420p", "part.mp4"], stdin=subprocess.PIPE)
+for i in range(first, last):
+    cam.reset(); cam.capture_mobjects([frame(i / 30)]); ff.stdin.write(cam.pixel_array.tobytes())
+ff.stdin.close(); ff.wait()
+```
+
+- **Do not put the group in a `Scene` with an updater that swaps its submobjects.** Manim took the first frame's shapes for a still background and left them on screen for the whole film, while every single still looked right.
+- Split the frames over processes and join the parts with `concat`. Give each process its own `config.text_dir`, or they delete each other's text files. A 59-second film took under half a minute on six cores.
+- Copy a cached `Text` for each frame instead of making it again.
+
 ## Stills for a storyboard
 
 Before animating a long film, render one still per scene (`manim -s`) with the scene at its key moment, and show them

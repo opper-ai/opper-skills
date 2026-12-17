@@ -5,7 +5,7 @@ description: >
   Claude desktop): an animated, narrated explainer of an idea, such as an
   algorithm, a pricing model, a process, an architecture or a data story. The
   renderer is chosen per subject from a short decision table: Manim
-  (3Blue1Brown style) for maths, graphs, algorithms and numbers that move;
+  (smooth shapes on a dark ground) for maths, graphs, algorithms and numbers that move;
   HyperFrames with GSAP for UI-like diagrams and brand type; Motion Canvas for
   code diagrams; D3 or plain SVG for data stories; generated stills or clips
   through Opper for organic subjects; Blender for real 3D. Whatever the
@@ -17,11 +17,11 @@ description: >
   media recipe instead.
 category: guide
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/concept-explainer"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/guides/concept-explainer/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
+> **Skill version 2026-12-17.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/concept-explainer"` entry with 2026-12-17. If they differ, read https://skills.opper.ai/guides/concept-explainer/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we make animated explainers with open-source renderers and Opper for the voice, captions and review. For general video craft (music, sound effects, generated footage, the review loop) it builds on [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -47,7 +47,7 @@ Propose one in the brief, with a one-line reason, and name the runner-up. Setup 
 
 | Subject | Renderer | Why | Setup |
 |---|---|---|---|
-| Maths, graphs, algorithms, queues, numbers that move, a process with things flowing through it | **Manim** (Community), 3Blue1Brown style | Exact geometry, counters and curves in Python; dark, calm, legible; two in-house films liked | [manim.md](references/manim.md) |
+| Maths, graphs, algorithms, queues, numbers that move, a process with things flowing through it | **Manim** (Community) | Exact geometry, counters and curves in Python; dark, calm, legible; two in-house films liked | [manim.md](references/manim.md) |
 | UI-like diagrams, product concepts, layouts with brand type and logos | **HyperFrames + GSAP** | HTML and SVG with real fonts and CSS; the stack in `video-production` | [hyperframes.md](references/hyperframes.md) |
 | Code explained line by line, diagrams that rearrange, a talk-style tutorial | **Motion Canvas** | Generator-based TypeScript scenes, code blocks with diffing, a timeline editor | [motion-canvas.md](references/motion-canvas.md) |
 | A data story: real series, maps, distributions, a chart that builds | **D3 or plain SVG** | Real data bound to marks, exact scales and axes | [d3-svg.md](references/d3-svg.md) |
@@ -101,6 +101,7 @@ Lay the lines end to end with a gap (0.6 to 0.8 s) after a short opening slide, 
 The renderer waits for the voice, never the other way round:
 
 - **Manim:** an `upto(t)` helper waits until scene time `t`; `W(line, word)` gives the time a word is said. Each beat is `self.upto(W(3, "fails")); self.play(...)`. Details and the house style in [manim.md](references/manim.md).
+- **Or one function of time,** in any renderer: `frame(t)` draws the whole picture for a time, and the render loop calls it for every frame. Nothing can be late, any moment can be drawn alone for a check, and the frames can be shared out over the processor's cores ([manim.md](references/manim.md#one-function-of-time)). It suits pictures where everything moves at once; a list of `play` calls suits step by step builds.
 - **Timeline renderers** (GSAP, Motion Canvas, Remotion, Blender): place each tween or keyframe at the cue's time, read from `cues.json`.
 - **Start a move just before its word** (0.2 to 0.5 s) and land it on the word. A scene change goes in the gap between lines, in **one** animation (old out, new title and new shapes in): queued transitions are what made cues late in the test.
 - **Report late cues.** Have the timing helper print any cue it reached late. More than about 0.15 s late: shorten or merge the animations before it.
@@ -108,7 +109,7 @@ The renderer waits for the voice, never the other way round:
 
 ### 5. Draft, look, then render
 
-Render a fast draft (Manim `-ql --fps 15` took 10 seconds for 55 seconds of film), make a contact sheet, and look at it yourself: text off the frame, shapes over labels, leftovers from the last scene. Fix, then render at 1920x1080, 30 fps.
+Render a fast draft (Manim `-ql --fps 15` took 10 seconds for 55 seconds of film), make a contact sheet, and look at it yourself: text off the frame, shapes over labels, leftovers from the last scene. Fix, then render at 1920x1080, 30 fps, and **make the contact sheet again from the finished film**, one frame a second: stills drawn one at a time looked right in one film while the render kept the first scene's shapes on screen to the end.
 
 ### 6. One voice track, muxed with a cover
 

@@ -12,14 +12,14 @@ description: >
   a vision model review sampled frames, then muxes and measures. Use it for a
   product demo, feature tour, onboarding or how-to video recorded from a real
   app, even if the user only says "make a video of my app". In a chat app with
-  no shell, use the narrated-explainer media recipe instead.
+  no shell, use the product-walkthrough media recipe instead.
 category: guide
 metadata:
-  version: "2026-12-15"
+  version: "2026-12-17"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-15.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/app-walkthrough"` entry with 2026-12-15. If they differ, read https://skills.opper.ai/guides/app-walkthrough/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
+> **Skill version 2026-12-17.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/app-walkthrough"` entry with 2026-12-17. If they differ, read https://skills.opper.ai/guides/app-walkthrough/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we record narrated walkthroughs with open-source tools (Playwright, FFmpeg) and Opper for the voice, captions and review. For anything beyond that it builds on [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -36,7 +36,7 @@ metadata:
 |---|---|
 | A video of their own app, recorded for real, by an agent with a shell and access to the app | This guide |
 | An idea, an algorithm or a process animated (no app on screen) | [`concept-explainer`](https://skills.opper.ai/guides/concept-explainer/SKILL.md) |
-| A walkthrough from screenshots, in a chat app with no shell | the `narrated-explainer` recipe in Opper Media |
+| A walkthrough from screenshots, in a chat app | the `product-walkthrough` recipe in Opper Media |
 | A promo, brand film or anything with generated footage and music | [`video-production`](https://skills.opper.ai/guides/video-production/SKILL.md) |
 
 ## What it needs, and asking first
@@ -105,6 +105,8 @@ Web apps with Playwright, desktop apps with the OS screen recorder. Code for bot
 - **Time actions to the voice.** A sync flash (one magenta frame) marks zero; then each action waits for its cue (`at(word(3, 'shell'))`). Land the highlight on the word; start a cursor move about half a second before it.
 - **Hold on each result** until the line ends. Scroll in the page with an eased scroll, and **move the cursor after every scroll**: otherwise it rests on whatever scrolled under it (in the test it sat on an unrelated link while the line spoke of something else, and the frame review caught it). **Click on the centre, point beside:** an arrow resting on a small label hides it, so use `near()` for what is only named.
 - **Log wanted against actual time** for every action. Anything more than 0.15 s late gets fixed and recorded again; the voice does not change.
+
+**Or draw it instead of recording it.** When the screens are screenshots, a static build, a design or an app that does not exist yet, skip the recorder: put the screens in one HTML page with a function `seek(t)` that sets everything (screen, pointer, ring, highlight, camera, caption) from the time alone, and photograph the page once for every frame. Nothing can be late, the zoom is a CSS transform so text stays sharp at any size, and highlight boxes can be read from the page with `getBoundingClientRect()`. Code in [recording](references/recording.md#drawn-frame-by-frame). Two 50-second films made this way rendered in well under a minute each, with five browser tabs sharing the frames.
 
 ### 6. Picture
 
