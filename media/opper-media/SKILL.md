@@ -14,7 +14,7 @@ description: >
   holiday-greeting or picture-calendar.
 category: media
 metadata:
-  version: "2026-12-18.3"
+  version: "2026-12-18.4"
 ---
 
 # Opper Media: start here
