@@ -1,0 +1,11 @@
+interface:
+  display_name: "Dub a video"
+  short_description: "Your clip in another language, same voice"
+  default_prompt: "Dub my video into Mexican Spanish in my own voice, with the lips matching."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"

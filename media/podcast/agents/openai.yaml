@@ -1,0 +1,11 @@
+interface:
+  display_name: "Podcast from a topic"
+  short_description: "Two hosts talk your topic through"
+  default_prompt: "Make a two-minute podcast with two hosts about why cats purr, with a short intro jingle."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"

@@ -9,8 +9,9 @@ description: >
   something, or mentions Opper Media without naming a recipe. A bigger piece goes to its own skill: product-ad, image-ad,
   ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
   paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
-  continue-shot, narrated-explainer, product-walkthrough, series-episode,
-  storyboard-film, voiceover, holiday-greeting or picture-calendar.
+  continue-shot, dub-video, headshots, photo-slideshow, narrated-explainer,
+  product-walkthrough, series-episode, storyboard-film, voiceover, podcast,
+  holiday-greeting or picture-calendar.
 category: media
 metadata:
   version: "2026-12-18.3"
@@ -54,7 +55,11 @@ Ask for a required one the user has not given.
    | A clip made longer | `continue-shot` |
    | Their own clip in another look or place | `restyle-video` |
    | A clip made sharper or bigger | `enhance-video` |
+   | Their video in another language, in the speaker's own voice | `dub-video` |
    | Narration for a clip or a script read aloud | `voiceover` |
+   | A podcast: two hosts talking through a topic or an article | `podcast` |
+   | Headshots or portraits of a person from a selfie or a few photos | `headshots` |
+   | A video of their photos with music | `photo-slideshow` |
    | A greeting or card by name: Christmas, Santa, a birthday | `holiday-greeting` |
    | A calendar: twelve months, or a countdown | `picture-calendar` |
    | A story ad with feeling, for a holiday or any day | `holiday-ad` |
@@ -71,7 +76,6 @@ Ask for a required one the user has not given.
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
    | A clip that looks like someone's own footage: a vlog, a home video, a first try at something | `generate_video` on a model that makes sound and takes 15 seconds or more | the prompt as in Footage that looks self-filmed, below; about 15 `seconds`, the lowest resolution first |
    | Music or sounds fitted to a finished clip | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
-   | A talking video in another language | `generate_video` (`search` dubbing) | the clip as `video`, `target_language` in `parameters` |
    | A wide talking video made upright | `generate_video` (`search` reframe) | the clip as `video` |
    | Words spoken aloud | `generate_speech` (rules: Voices) | `input`, and the `voice` id the user picked from samples |
    | Music, a jingle or a song | `generate_music` on a music model (`list_media_models` with `type` music) | the music in `prompt` (genre, mood, instruments, tempo); `instrumental` for no singing, or `lyrics` for a song's words; `seconds` for a set length (a model that cannot make it says what it takes). With `audio_editing` in `can`, add `store_song` so it can be edited. The user judges by ear |
@@ -91,7 +95,7 @@ Ask for a required one the user has not given.
 
 ## Getting started (the tour)
 
-1. **What it makes.** Pictures, and edits of the user's own photos. Clips with sound. Voices and narration, songs and music, sound effects, transcripts and subtitles. Bigger pieces too: product ads, a person talking to camera, explainers, a walkthrough of an app, an episode with the same characters each time, a calendar, a greeting card.
+1. **What it makes.** Pictures, and edits of the user's own photos. Clips with sound. Voices and narration, songs and music, sound effects, transcripts and subtitles. Bigger pieces too: product ads, a person talking to camera, explainers, a walkthrough of an app, an episode with the same characters each time, a calendar, a greeting card, headshots from a selfie, a two-host podcast, a video dubbed into another language, a slideshow of photos with music.
 2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it through the upload page you give, or paste a public link. No models or settings to know: you pick and say which.
 3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and once it is right the final at full quality, a new take rather than the draft made sharper. With a voice, the voice comes first and the pictures are timed to it.
 4. **The user decides.** The plan, the look, the voice (three to hear, they pick) and each draft wait for their OK. One change at a time, saying what to keep.

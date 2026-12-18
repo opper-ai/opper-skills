@@ -1,0 +1,11 @@
+interface:
+  display_name: "Photo slideshow"
+  short_description: "Your photos as a video with music"
+  default_prompt: "Turn these ten holiday photos into a 40-second video with gentle motion and warm acoustic music."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"
