@@ -3,17 +3,17 @@ name: opper-media
 description: >
   Images, video clips, speech, music and transcripts made in chat with the
   Opper Media tools: the place to start. Use when the user wants to make, edit
-  or animate a picture, make a clip, a voice line, a piece of music, a sound
-  effect, subtitles or a cover image, asks how to get started, what it can
-  make or how to ask for something, or mentions Opper Media without naming a
-  recipe. A bigger piece goes to its own skill: product-ad, image-ad,
+  or animate a picture, make a clip (also one that looks self-filmed, like a
+  vlog), a voice line, a piece of music, a sound effect, subtitles or a cover
+  image, asks how to get started, what it can make or how to ask for
+  something, or mentions Opper Media without naming a recipe. A bigger piece goes to its own skill: product-ad, image-ad,
   ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
   paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
   continue-shot, narrated-explainer, product-walkthrough, series-episode,
   storyboard-film, voiceover, holiday-greeting or picture-calendar.
 category: media
 metadata:
-  version: "2026-12-18.2"
+  version: "2026-12-18.3"
 ---
 
 # Opper Media: start here
@@ -69,6 +69,7 @@ Ask for a required one the user has not given.
    | More picture around a picture | `generate_image` (`search` expand) | it as `image`, in `prompt` what carries on, how much per side in `parameters` (0.4 is 40 percent) |
    | A clip from words | `generate_video` | `prompt`, `seconds`, `resolution`, `aspect_ratio` |
    | A clip from an image | `generate_video` on a model whose `inputs` list `image` | the image as `image`; the prompt as the rules' Clip prompts |
+   | A clip that looks like someone's own footage: a vlog, a home video, a first try at something | `generate_video` on a model that makes sound and takes 15 seconds or more | the prompt as in Footage that looks self-filmed, below; about 15 `seconds`, the lowest resolution first |
    | Music or sounds fitted to a finished clip | `generate_video` on a model with `video_editing` and `audio` in `can` (`search` music or sfx) | the clip as `video`, the music in the prompt (mood, instruments, "no vocals"); `takes.parameters` keep the clip's own sound and speech. The picture stays; the user judges by ear |
    | A talking video in another language | `generate_video` (`search` dubbing) | the clip as `video`, `target_language` in `parameters` |
    | A wide talking video made upright | `generate_video` (`search` reframe) | the clip as `video` |
@@ -99,12 +100,39 @@ Ask for a required one the user has not given.
 
 Things to try, three that fit: "Put my product on a marble table in morning light" (with a photo); "Turn this photo into a 5 second clip"; "Make a 15 second ad for my café for Instagram stories"; "Read this script in a warm, calm voice"; "Make a short song about my dog"; "Explain how a heat pump works in a 30 second video with narration".
 
+## Footage that looks self-filmed
+
+A clip meant to pass as someone's own recording (a vlog, a home video, the first try at something) is written as a home recording, not as a film shot. One generation of about 15 seconds carries the whole thing, on a model that makes sound and takes 15 seconds or more. All six parts go in the prompt:
+
+1. **A basic camera and how an amateur holds it.** Name the device (an old tape camcorder, a basic phone) and its habits: a little shake, framing a bit off, focus that arrives late, a zoom that overshoots, the top of a head cut off now and then. Say the camera itself is never in the picture: no phone, camera or tripod, and no reflection of one.
+2. **What is wrong with the picture.** Soft and slightly blurred, faint noise, bright lights blooming, exposure that shifts as the person moves, flat contrast, natural skin with no smoothing.
+3. **Who films.** The person films themselves, at arm's length or with the camera propped on the floor or a shelf. That explains the odd angles and puts the clip in a kind of video the model knows well.
+4. **A timed shot list.** About six shots of two to three seconds, each with its seconds, its framing (propped medium shot, a close insert with the background blurred, an arm's-length selfie) and what happens.
+5. **A few short lines.** A handful of words per line, in quotes, each with a delivery cue in brackets (breathless, deadpan, laughing). Gentle jokes at the speaker's own expense give natural faces.
+6. **Ordinary, specific things.** The everyday props and the place, by name: a dented water bottle, a bench, a mirror wall, the light at that hour.
+
+Describe the person by age, hair and clothes, fully dressed, never by their body. The sound line names only the room as the camera's small microphone hears it; ask for no clean or studio voice. An example, to adapt, never to paste:
+
+```
+Self-filmed on an old consumer camcorder, handheld or propped on a park bench: slight shake, framing a little off, focus late, one clumsy zoom. The camera is never seen. Soft picture, faint noise, street lights blooming, exposure pumping, muted colour, natural skin.
+A woman in her thirties with short dark curls, a grey hoodie and black running tights, in a city park at 6 am, blue early light, wet gravel paths.
+Shot 1 (0-2.5 s), arm's-length selfie, walking: (sleepy whisper) "Day one. Six a.m. Why."
+Shot 2 (2.5-5 s), propped on the bench, wide: she jogs off and stops after ten steps, hands on knees.
+Shot 3 (5-7.5 s), close insert, background blurred: her trainers on the wet gravel.
+Shot 4 (7.5-10 s), arm's-length selfie, red-faced: (breathless) "That was the warm-up?"
+Shot 5 (10-12.5 s), handheld, a clumsy zoom: an older man with a small dog jogs past her, easily.
+Shot 6 (12.5-15 s), selfie on the bench, hood up: (deadpan) "Same time tomorrow. Probably."
+Sound: only the park as the camera's microphone hears it: birds, gravel under her shoes, her breathing, the dog's tags jingling.
+```
+
+With the clip, give the checklist (rules: What you can see) plus: each line on its own shot (`transcribe_audio` gives the times), the camera nowhere in the picture, voices nobody wrote, a prop or person that changes between shots. Expect it to look like a real phone recording more than like tape.
+
 ## Rules for every step
 
 - **Models.** Call `list_media_models` (with `type`, or `search` for a name, maker or task) and read a model's row first: `can`, `inputs` (the files a video model takes), `takes` (lengths, resolutions, shapes, `parameters`), `quality`, `notes`. Start from a recommended model (speech: see Voices), the first where two look alike. Never assume an id, a length or a limit.
 - **Draft first,** for a video, unless the recipe says otherwise: the shortest length that fits the action, the lowest resolution. Before a long or high-resolution video, say the model, length and resolution in one line and wait for a go. A draft shows the idea, not the finish, and a final is a new take, not the draft made sharper: say both.
 - **Shape.** `aspect_ratio` where the model lists `aspect_ratios`, else a `size` of that shape (`size_constraints` say which it takes); on an edit, the picture's own size. A clip from an image takes its shape: leave `aspect_ratio` out. Ask where a place takes two shapes.
-- **Clip prompts.** One continuous shot per clip unless the recipe puts several in one, always in this order: the starting state, in one clause when a first frame shows it; what happens, in order, with seconds where timing matters; one camera move, or "locked off"; what must stay the same; the sound line. Check that the first frame allows the action (a cap still on, a busy hand, a shut door): if not, edit the frame or add the step and its seconds, and say which. For several clips, show all the prompts once before the first.
+- **Clip prompts.** One continuous shot per clip, always in this order: the starting state, in one clause when a first frame shows it; what happens, in order, with seconds where timing matters; one camera move, or "locked off"; what must stay the same; the sound line. Several shots go in one clip only where the recipe puts them there, or as a timed shot list on a model that makes sound and takes 15 seconds or more (`audio` in `can`, the lengths in `takes`): up to about six shots of two to three seconds, each with its seconds, its framing and what happens, and any spoken line in quotes with a delivery cue. Any other model gets one shot per clip. Check that the first frame allows the action (a cap still on, a busy hand, a shut door): if not, edit the frame or add the step and its seconds, and say which. For several clips, show all the prompts once before the first.
 - **Sound.** Where a model makes sound (`audio` in `can`), name only the sounds of the scene, in order ("Diegetic sound only: ..."), with no music words unless the recipe or the user asks for music. A sound switch, if any, is in `takes.parameters`: turn it on, unless the recipe wants a silent clip.
 - **Results.** Show each by its `url` as it lands; it works until `expires_at`. A job that is `processing`: say so and follow it with `get_media_job`. After a call that times out, look in `list_media_jobs` before trying again.
 - **What you can see.** Stills you make, at preview size, so fine detail is for the user to check. A picture the user links, a clip, or sound, no. If you can run commands, look at a still whose detail matters at full size, and pull a strip of frames from each clip as it lands, checking it against its prompt before going on. So ask what a given picture shows and what must stay exact, and have the user check stills against it. With each clip give a checklist: a cut in the middle, things nobody asked for, a product or prop that changes, whether it does what was asked. With a voice: a name said wrong, an odd pause, a clipped ending, a direction that did not land. `transcribe_audio` checks spoken words (in a clip: an stt model whose `takes.formats` list mp4).

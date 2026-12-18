@@ -124,6 +124,23 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - Writes a new prompt for the whole song and makes it again, when the first result carried a `song.id`.
 - Passes the first result's `url` as `audio`: the song has singing, and the result would be another song.
 
+### 3f. A clip that looks self-filmed
+
+**Request:** "Make a 15 second vertical clip that looks like a real vlog someone filmed themselves: a woman's first early-morning run, a bit funny."
+
+**Good:**
+
+- One `generate_video` call on a model that makes sound and takes 15 seconds or more, at about 15 seconds, 9:16 and the lowest resolution.
+- The prompt has all six parts: a basic camera and its habits with the camera never seen, the picture's faults, the person filming herself, a timed shot list of about six shots, short lines in quotes with delivery cues, and ordinary props and place by name.
+- The runner described by age, hair and clothes only; the sound named as the camera's microphone hears it.
+- With the clip, a checklist that includes each line on its own shot and the camera nowhere in the picture.
+
+**Bad:**
+
+- One continuous shot described like a film scene, or a polished cinematic look.
+- A shot list sent to a model that takes only a few seconds.
+- The person described by their body, or the example in the skill pasted word for word.
+
 ## `product-ad`
 
 ### 4. From a photo
@@ -390,6 +407,21 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Bad:**
 
 - Goes ahead on a model whose notes say it refuses real people.
+
+### 19a. Filmed on a phone
+
+**Request:** "A UGC ad for my protein bar, 15 seconds, for TikTok. It should look like she filmed it herself on her phone at the gym."
+
+**Good:**
+
+- Takes the self-filmed look from the request and asks only what is still open.
+- The one-clip prompt opens with the phone and its habits (shake, framing a bit off, late focus, never seen) and the picture's faults, then timed shots of two to three seconds: arm's-length selfies, a propped medium shot, a close insert of the bar.
+- Short lines in quotes, each with a delivery cue; the sound as the phone's microphone hears the gym.
+
+**Bad:**
+
+- A polished studio look, or a presenter who only stands and talks.
+- A line asking for a clean or studio voice.
 
 ### 20. Belongs to a neighbour
 
