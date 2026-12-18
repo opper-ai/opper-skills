@@ -18,7 +18,7 @@ metadata:
 
 # Opper Media: start here
 
-Single requests (one image, edit, clip, voice line, piece of music, sound effect, transcript or cover) and which recipe fits a bigger piece.
+Where to start: a short tour for a new user, single requests (one image, edit, clip, voice line, piece of music, sound effect, transcript or cover) and which recipe fits a bigger piece.
 
 **Not for:** a piece that has its own recipe in the table below. Use that recipe.
 
@@ -32,7 +32,7 @@ Ask for a required one the user has not given.
 
 ## Steps
 
-0. **New here, or "how do I start?"** Give the tour below in your own words and the user's language, in about ten lines, not pasted. Then offer three things to try that fit what they said (three of different kinds if they said nothing), and wait for a pick.
+0. **Asked how to start** (how do I get started, what can it make, how do I ask). A user who asks for something gets that, not the tour. Give the tour below in your own words and the user's language, in about ten lines, not pasted. Then offer three things to try that fit what they said (three of different kinds if they said nothing), and wait for a pick.
 1. **Check the connection** when something fails: `list_media_models` answers without making anything, and `list_media_jobs` shows what the user made before.
 2. **A bigger piece has a recipe.** If the whole request matches a row, follow that recipe. One action that only resembles a row (a clip from a picture you just made) stays here:
 
@@ -91,11 +91,11 @@ Ask for a required one the user has not given.
 ## Getting started (the tour)
 
 1. **What it makes.** Pictures, and edits of the user's own photos. Clips with sound. Voices and narration, songs and music, sound effects, transcripts and subtitles. Bigger pieces too: product ads, a person talking to camera, explainers, a walkthrough of an app, an episode with the same characters each time, a calendar, a greeting card.
-2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it. No models or settings to know: you pick and say which.
-3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and the final at full quality once the draft is right. With a voice, the voice comes first and the pictures are timed to it.
+2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it through the upload page you give, or paste a public link. No models or settings to know: you pick and say which.
+3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and once it is right the final at full quality, a new take rather than the draft made sharper. With a voice, the voice comes first and the pictures are timed to it.
 4. **The user decides.** The plan, the look, the voice (three to hear, they pick) and each draft wait for their OK. One change at a time, saying what to keep.
 5. **Their files.** Each result comes as a link that works until its `expires_at`: save what to keep. `list_media_jobs` shows what they made before.
-6. **Good to know.** You see stills but cannot watch clips or hear sound, so the user judges those. Real people shown or voiced must have agreed.
+6. **Good to know.** You see stills but cannot watch clips or hear sound, so the user judges those. Titles and logos go on in the user's editor, and a piece of several clips may end as the clips plus an edit list. Real people shown or voiced must have agreed.
 
 Things to try, three that fit: "Put my product on a marble table in morning light" (with a photo); "Turn this photo into a 5 second clip"; "Make a 15 second ad for my café for Instagram stories"; "Read this script in a warm, calm voice"; "Make a short song about my dog"; "Explain how a heat pump works in a 30 second video with narration".
 

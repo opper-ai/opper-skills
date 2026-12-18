@@ -2,6 +2,8 @@
 
 Worked examples that chain the media skills. Each one starts from what a person says in a chat and names the skills that carry it. Nothing here is needed to use a skill: every skill stands on its own.
 
+New here? Ask: How do I get started with Opper Media?
+
 ## 1. A product launch from one photo
 
 **Say:** "Here is a photo of my new backpack. I need pictures for the shop and a short ad for Instagram."
