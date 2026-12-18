@@ -9,6 +9,7 @@
             "type": "oauth",
             "authorizationUrl": "https://api.opper.ai/mcp/oauth/authorize",
             "tokenUrl": "https://api.opper.ai/mcp/oauth/token",
+            "resource": "https://api.opper.ai/mcp/media-chatgpt",
             "client": {
               "mode": "cimd"
             }

@@ -138,6 +138,13 @@ fi
 if [[ "$(jq -r '.mcpServers["opper-media"].url' "$OUT/mcp.json")" != "https://api.opper.ai/mcp/media-chatgpt" ]]; then
   echo "FATAL: mcp.json must point at https://api.opper.ai/mcp/media-chatgpt." >&2; fail=1
 fi
+# With the endpoints given in auth, the portal reads no protected resource
+# metadata, so it sends a resource parameter only when auth names one. The
+# Opper authorization server refuses an authorize or token request without it
+# (invalid_request), and the token it issues is bound to that resource.
+if [[ "$(jq -r '.mcpServers["opper-media"] | .extensions["com.openai"].auth.resource == .url' "$OUT/mcp.json")" != "true" ]]; then
+  echo "FATAL: mcp.json: auth.resource must equal the server url, or the portal's Connect fails with invalid_request." >&2; fail=1
+fi
 
 # The package may carry no .app.json and no apps entry: a submission is
 # refused with either.
