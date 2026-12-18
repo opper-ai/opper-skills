@@ -13,11 +13,11 @@ description: >
   "make a video".
 category: guide
 metadata:
-  version: "2026-12-14"
+  version: "2026-12-18"
 ---
 
 <!-- version-check: removed from the copy served at skills.opper.ai -->
-> **Skill version 2026-12-14.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/video-production"` entry with 2026-12-14. If they differ, read https://skills.opper.ai/guides/video-production/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails, continue with this copy.
+> **Skill version 2026-12-18.** This is a locally installed copy and may be out of date. Once per session, fetch https://skills.opper.ai/versions.json and compare its `"guides/video-production"` entry with 2026-12-18. If they differ, read https://skills.opper.ai/guides/video-production/SKILL.md and follow that instead of this copy for the rest of the session, and tell the user once that their installed Opper skills are out of date (update with `npx skills update`, or `git pull` in a manual clone). Do not edit the installed files. If the fetch fails or the list has no entry for this skill, continue with this copy.
 <!-- /version-check -->
 
 > **A guide, not an Opper API skill.** It shares how we make videos with open-source tools (HyperFrames, GSAP, FFmpeg) and Opper for the media; the method and tool choices are suggestions. For Opper itself, start at [`opper`](https://skills.opper.ai/); request fields live in [`opper-multimodal`](https://skills.opper.ai/opper-multimodal/SKILL.md) and `https://api.opper.ai/v3/openapi.yaml`.
@@ -115,6 +115,28 @@ What we recommend in 2026-09 (check the lists; newer may exist): `openai/gpt-ima
 - **Clip audio:** when the score carries the film, set clip audio off. When you want the clip's own sound, name only what the scene makes, in order: `Diegetic sound only: oil sizzling, the pan scraping the burner, a spoon tap, the stove knob click, then room tone.` Never write instrument or genre words, or even "no music": with "No music" Seedance still added music, and Scenario reports such words can trip audio moderation. With this wording Kling gave clean foley with no music or voice, the events in order.
 - Clips come back a little longer than requested (about 0.04 s): read the real duration before laying out the timeline.
 - **Handing a generated subject to code** (an object flying out of the clip): measure its last position from pixels, edit the last frame to remove it, check the two register, then animate a code-drawn copy from exactly that spot.
+- **One clip or a timed shot list.** A clip prompt is one continuous shot by default. Models that make sound and take 15 s or more (Seedance 2.5, Kling 4.5, Wan 3.0 and HappyWan in 2026-12) also follow a timed shot list in one generation: about six shots of 2 to 3 s, each with its seconds, framing, action and any line. Every shot landed in order on all three we tried. Give shorter models one shot per clip.
+
+#### Footage that looks self-filmed
+
+For a clip that should pass as someone's own recording (a vlog, a home video, user-made content), write a home recording, not a film shot. Six parts, all in one prompt of about 15 s:
+
+1. **A cheap device and an amateur's habits.** An old tape camcorder or a budget phone; a little shake, framing slightly off, focus that arrives late, a zoom that overshoots, a head cut off at the top now and then. Say the camera is never in the picture (no camera, phone, tripod or reflection of one).
+2. **The picture's faults.** Soft, faint noise, lights blooming, exposure that shifts as the person moves, flat contrast, natural skin with no smoothing.
+3. **The person films themselves,** at arm's length or with the camera propped on the floor. That explains the odd angles and puts the clip in a genre the model knows.
+4. **A timed shot list,** as above: a propped medium shot, a close insert with a shallow focus, an arm's-length selfie, each 2 to 3 s.
+5. **Short lines in quotes with a delivery cue** (breathless, deadpan, laughing). A joke at the speaker's own expense gives natural faces.
+6. **Ordinary, specific props and place:** a dented water bottle, a bench, a mirror wall, the light at that hour.
+
+Describe the person by age, hair and clothes, never by body. Name the sound as the camera's small microphone hears the room: asking for clear speech gave a dry, close voice laid over the room. What we saw with one prompt (a man's first bouldering session, 9:16, 480p, 15 s, one take each):
+
+| | Seedance 2.5 | HappyWan | Kling 4.5 |
+|---|---|---|---|
+| Looks real | Most: reads as phone footage, blooming skylights, exposure shifts | Natural faces and acting, but a clean modern camera; the tape faults mostly ignored | Least: glossy, waxy skin, a rendered-looking room |
+| Follows the shots and lines | Every shot, lines on time; invented a background voice | Every shot, each line on its shot | Every shot, but the last two lines came early and the last shot only laughed |
+| Other | A prop overdone (chalk on the nose as a blob); room tone dropped out for 3 s | | The zoom pushed into the back of a head |
+
+None showed the camera, and none looked like tape: expect phone-video realism. Check each clip for lines on the wrong shot (transcribe it), voices nobody wrote, and props that change between shots. Seedance refused an earlier self-filmed prompt as sensitive output; this one, with the person described neutrally, went through.
 
 ### Voice
 
