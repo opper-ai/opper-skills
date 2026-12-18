@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Opper Media",
         "shortDescription": "Images, video, voice and music",
-        "longDescription": "Opper Media makes pictures, video clips with sound, voices, music and subtitles from a few words in your conversation, and edits your own photos and clips. Say what you want and where it will run: it picks a suitable model and shows the result here. Bigger pieces, such as an ad, an explainer or an episode with the same characters, follow step-by-step recipes, with stills and short drafts to approve first. Ask how to get started for a short tour.",
+        "longDescription": "Opper Media makes pictures, video clips with sound, voices, music and subtitles from a few words in your conversation, and edits your own photos and clips. Say what you want and where you will post it: it picks a suitable model and shows the result in the chat. Bigger pieces, such as an ad, an explainer or an episode with the same characters, follow step-by-step recipes, with stills and short drafts to approve first. Ask how to get started for a short tour. It works with an Opper account: sign in, or create one the first time. Real people shown or voiced must have agreed.",
         "developerName": "Opper Technology AB",
         "category": "Creativity",
         "capabilities": [

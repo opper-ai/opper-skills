@@ -43,6 +43,8 @@ Then tell the user it is ready and give them one thing to try:
 - "Turn my product photo into a short vertical ad."
 - "Write and voice a 20-second radio ad for a bakery. Let me pick from three voices."
 
+New here? Ask: How do I get started with Opper Media?
+
 ## If something fails
 
 | What you see | What to do |

@@ -39,6 +39,8 @@ Recipes for people making images, video and voice in a chat app (Claude, ChatGPT
 
 Each recipe is one skill, so each is its own command and can be installed alone. A recipe needs only the media tools: no shell, no code, no API key. It plans in words, makes the voice before the pictures, shows stills before clips, and drafts short and at a low resolution first.
 
+New here? Ask: How do I get started with Opper Media?
+
 | Skill | What you get |
 |---|---|
 | [`opper-media`](./media/opper-media/) | **Start here.** Single requests (an image, an edit, a clip, a voice line, a piece of music, a sound effect, a transcript, a cover) and which recipe fits a bigger piece |
