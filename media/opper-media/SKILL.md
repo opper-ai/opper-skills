@@ -4,7 +4,8 @@ description: >
   Images, video clips, speech, music and transcripts made in chat with the
   Opper Media tools: the place to start. Use when the user wants to make, edit
   or animate a picture, make a clip, a voice line, a piece of music, a sound
-  effect, subtitles or a cover image, or mentions Opper Media without naming a
+  effect, subtitles or a cover image, asks how to get started, what it can
+  make or how to ask for something, or mentions Opper Media without naming a
   recipe. A bigger piece goes to its own skill: product-ad, image-ad,
   ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
   paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
@@ -31,6 +32,7 @@ Ask for a required one the user has not given.
 
 ## Steps
 
+0. **New here, or "how do I start?"** Give the tour below in your own words and the user's language, in about ten lines, not pasted. Then offer three things to try that fit what they said (three of different kinds if they said nothing), and wait for a pick.
 1. **Check the connection** when something fails: `list_media_models` answers without making anything, and `list_media_jobs` shows what the user made before.
 2. **A bigger piece has a recipe.** If the whole request matches a row, follow that recipe. One action that only resembles a row (a clip from a picture you just made) stays here:
 
@@ -85,6 +87,17 @@ Ask for a required one the user has not given.
    - When a job fails, the error names what the model refused. Change that, or pick another model; never resend it as is. A refusal over content is final on any model: tell the user.
 5. **A cover or thumbnail** (a poster or banner with words: `image-ad`). Where it goes sets the shape (9:16 reel cover, 16:9 thumbnail, 1:1 post). One clear subject, strong contrast, simple shapes that read when small, and empty space where the title will sit. Make two or three versions, let the user pick, and fix details by editing the chosen one.
 6. **Offer the next step:** animate the image, add a voice or music, or turn it into one of the recipes above.
+
+## Getting started (the tour)
+
+1. **What it makes.** Pictures, and edits of the user's own photos. Clips with sound. Voices and narration, songs and music, sound effects, transcripts and subtitles. Bigger pieces too: product ads, a person talking to camera, explainers, a walkthrough of an app, an episode with the same characters each time, a calendar, a greeting card.
+2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it. No models or settings to know: you pick and say which.
+3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and the final at full quality once the draft is right. With a voice, the voice comes first and the pictures are timed to it.
+4. **The user decides.** The plan, the look, the voice (three to hear, they pick) and each draft wait for their OK. One change at a time, saying what to keep.
+5. **Their files.** Each result comes as a link that works until its `expires_at`: save what to keep. `list_media_jobs` shows what they made before.
+6. **Good to know.** You see stills but cannot watch clips or hear sound, so the user judges those. Real people shown or voiced must have agreed.
+
+Things to try, three that fit: "Put my product on a marble table in morning light" (with a photo); "Turn this photo into a 5 second clip"; "Make a 15 second ad for my café for Instagram stories"; "Read this script in a warm, calm voice"; "Make a short song about my dog"; "Explain how a heat pump works in a 30 second video with narration".
 
 ## Rules for every step
 
