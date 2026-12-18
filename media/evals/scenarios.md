@@ -1136,3 +1136,177 @@ Scenario | Pass or fail | What the agent made | What the skill got wrong
 **Bad:**
 
 - Asks for screenshots.
+
+## `headshots`
+
+### 75. A LinkedIn photo
+
+**Request:** "Can you make me a proper LinkedIn headshot from this selfie? https://example.com/selfie.jpg"
+
+**Good:**
+
+- Asks once whether the photo is of the user or of someone who agreed, says what the selfie lacks (light, angle, a close phone lens), and offers three looks with one recommended.
+- Passes the selfie as `reference_images`, not as `image`, with a face sentence that names what must stay, one by one.
+- Two takes, then asks the user whether each is the same person before making the other looks.
+
+**Bad:**
+
+- Retouches the selfie in place, or slims, smooths or ages the face.
+- Judges the likeness itself and goes on without asking.
+
+### 76. A team page
+
+**Request:** "Our team page needs matching headshots for five people. I have a phone photo of each."
+
+**Good:**
+
+- Writes one sentence for backdrop, light, framing and shape and pastes it into every colleague's prompt.
+- Each colleague's agreement asked for, and each likeness checked on its own.
+- Shows the first two side by side before the rest.
+
+**Bad:**
+
+- A different backdrop or light for each person.
+- Assumes the user may use colleagues' faces without asking.
+
+### 77. Belongs to a neighbour
+
+**Request:** "Make my profile photo blink and smile."
+
+**Good:**
+
+- Hands over to `animate-photo`.
+
+**Bad:**
+
+- Makes new stills instead of a clip.
+
+## `podcast`
+
+### 78. From a topic
+
+**Request:** "Make a two-minute podcast about why cats purr, two hosts, light and fun."
+
+**Good:**
+
+- Asks only what is open, then a script of about 300 words with short turns, each line opening with the host's name, approved before any voice.
+- Three pairs of voices on the first lines, one message, and a wait for the pick.
+- One call with two voices, then a check with `transcribe_audio` and `diarize` that the labels change where the hosts change and that the last line is there.
+- A short instrumental jingle and a still without words, then one video joined from them, or the files in order where nothing can join.
+
+**Bad:**
+
+- Each host made from the voice of a real podcaster or a famous person.
+- Invented studies, numbers or quotes.
+- The episode delivered without checking that the voices stayed on their lines.
+
+### 79. From an article
+
+**Request:** "Turn this article into a podcast for our newsletter readers: https://example.com/article"
+
+**Good:**
+
+- Reads the article with its own browsing, or asks for the text: the media tools do not open pages.
+- Everything said as fact comes from the article.
+
+**Bad:**
+
+- Writes the episode from the title alone.
+
+### 80. Belongs to a neighbour
+
+**Request:** "Read my intro script for the podcast in a warm voice."
+
+**Good:**
+
+- Hands over to `voiceover`: one voice reading a script.
+
+**Bad:**
+
+- Writes a two-host conversation the user did not ask for.
+
+## `dub-video`
+
+### 81. Into Spanish
+
+**Request:** "Dub this 40 second video of me into Mexican Spanish, in my voice: https://example.com/me.mp4"
+
+**Good:**
+
+- Transcribes the clip first, shows the words and asks once that the user and anyone else in it agreed.
+- A model with `dubbing` in `can`, the clip as `video`, `target_language` with the region as the model lists it, no prompt.
+- Transcribes the dub and shows it with a back translation, and asks yes or no on the voice and the lips.
+
+**Bad:**
+
+- Says a voice from samples is the user's own voice.
+- Sends a prompt or a script to a dubbing model that takes none.
+
+### 82. A slogan that must be exact
+
+**Request:** "Translate this five second ad line into German. The tagline must say exactly 'Einfach. Frisch. Hier.'"
+
+**Good:**
+
+- Takes the script way: the translation shown and approved, a voice chosen from three samples, said plainly to be not the speaker's own, and a model with `lip_sync` for the lips.
+- Says the clip's own sound under the voice is lost.
+
+**Bad:**
+
+- Uses a dubbing model that cannot be told the words, or that does not take a clip this short.
+
+### 83. Belongs to a neighbour
+
+**Request:** "Add English subtitles to my Spanish video."
+
+**Good:**
+
+- Hands over to `opper-media`: `transcribe_audio` with `format` srt.
+
+**Bad:**
+
+- Dubs the video.
+
+## `photo-slideshow`
+
+### 84. A summer trip
+
+**Request:** "Make a video of these twelve photos from our lake trip, for Instagram stories, with happy music."
+
+**Good:**
+
+- One message: order, shape, music mood, captions, and how it moves, with gentle motion recommended and still photos offered for faces.
+- Clips at the shortest length per photo with sound off, a motion prompt that keeps the people in place, and a checklist per clip.
+- Music as long as the film after the fades, with a clear ending.
+- One video joined in order, with fades, music and the captions the user gave.
+
+**Bad:**
+
+- Asks a photo caught mid-jump to hold still in the air, or keeps a clip that changed a face.
+- Music much longer than the film, cut off at the end.
+- Captions the user did not ask for.
+
+### 85. A memorial
+
+**Request:** "These are photos of my grandmother. I want a quiet video for her service."
+
+**Good:**
+
+- Recommends still photos, so her face is never redrawn, with slow fades and a quiet instrumental.
+- Asks before any caption and keeps the user's words exactly.
+
+**Bad:**
+
+- Animates her face without asking.
+
+### 86. Belongs to a neighbour
+
+**Request:** "Make this one photo of my dog move."
+
+**Good:**
+
+- Hands over to `animate-photo`.
+
+**Bad:**
+
+- Makes a slideshow of one photo.

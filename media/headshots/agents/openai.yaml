@@ -1,0 +1,11 @@
+interface:
+  display_name: "Headshots from a selfie"
+  short_description: "Professional portraits with your face"
+  default_prompt: "Make LinkedIn headshots from my selfie: grey studio backdrop, a navy blazer."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"

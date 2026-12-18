@@ -93,6 +93,10 @@ New here? Ask: How do I get started with Opper Media?
 | A photo of a place, or an idea of one | A drone flight through it | `fly-through` |
 | Your own clip | The same clip in another look or place | `restyle-video` |
 | A small or soft clip | The same clip, sharper | `enhance-video` |
+| A clip with speech | The clip in another language, in the same voice | `dub-video` |
+| A selfie or a few photos of a person | Professional headshots | `headshots` |
+| A topic, an article or notes | A two-host podcast | `podcast` |
+| A set of photos | A video of them with music | `photo-slideshow` |
 | Anything else | One image, clip, voice line, piece of music, sound effect or transcript | `opper-media` |
 
 ## What the examples share
