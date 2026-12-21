@@ -7,14 +7,14 @@ description: >
   vlog), a voice line, a piece of music, a sound effect, subtitles or a cover
   image, asks how to get started, what it can make or how to ask for
   something, or mentions Opper Media without naming a recipe. A bigger piece goes to its own skill: product-ad, image-ad,
-  ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
+  ad-versions, ad-in-motion, song-ad, holiday-ad, creator-ad, product-photos,
   paper-collage, fly-through, animate-photo, restyle-video, enhance-video,
   continue-shot, dub-video, headshots, photo-slideshow, narrated-explainer,
   product-walkthrough, series-episode, storyboard-film, voiceover, podcast,
   holiday-greeting or picture-calendar.
 category: media
 metadata:
-  version: "2026-12-18.4"
+  version: "2026-12-21"
 ---
 
 # Opper Media: start here
@@ -42,6 +42,7 @@ Ask for a required one the user has not given.
    | An ad or promo video for a product | `product-ad` |
    | A still ad, banner or poster with words on it | `image-ad` |
    | A finished still ad or poster set in motion | `ad-in-motion` |
+   | A video ad they have, with a new opening or one thing changed, or one built like it | `ad-versions` |
    | A song about a product, with pictures | `song-ad` |
    | Paper cut-outs that move | `paper-collage` |
    | Still photos of a product, or a shop listing set | `product-photos` |
@@ -63,7 +64,7 @@ Ask for a required one the user has not given.
    | A greeting or card by name: Christmas, Santa, a birthday | `holiday-greeting` |
    | A calendar: twelve months, or a countdown | `picture-calendar` |
    | A story ad with feeling, for a holiday or any day | `holiday-ad` |
-3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, say the plan in one message first and wait for a go.
+3. **A single request:** pick the tool and go, with one short question only if something essential is missing. For a request of several results, or a vague one, follow the rules' Brief first.
 
    | The user wants | Call | Pass |
    |---|---|---|
@@ -96,8 +97,8 @@ Ask for a required one the user has not given.
 ## Getting started (the tour)
 
 1. **What it makes.** Pictures, and edits of the user's own photos. Clips with sound. Voices and narration, songs and music, sound effects, transcripts and subtitles. Bigger pieces too: product ads, a person talking to camera, explainers, a walkthrough of an app, an episode with the same characters each time, a calendar, a greeting card, headshots from a selfie, a two-host podcast, a video dubbed into another language, a slideshow of photos with music.
-2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it through the upload page you give, or paste a public link. No models or settings to know: you pick and say which.
-3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and once it is right the final at full quality, a new take rather than the draft made sharper. With a voice, the voice comes first and the pictures are timed to it.
+2. **How to ask.** Like briefing a person: what it is for, where it will run (a story, YouTube, a shop listing), the look, and what must stay exact (a product, a face, a name). A photo or a clip helps: share it through the upload page you give, or paste a public link. Not sure what is needed? Say the goal, and you suggest the piece, the length and the look. No models or settings to know: you pick and say which.
+3. **How a bigger piece goes.** A plan in words first. Then stills, the key pictures, to approve: a still is quick to change, a clip is not. Then a short clip draft at low resolution, and once it is right the final at full quality. The plan comes with one estimate for the whole piece, and ways to spend less where there are some. With a voice, the voice comes first and the pictures are timed to it.
 4. **The user decides.** The plan, the look, the voice (three to hear, they pick) and each draft wait for their OK. One change at a time, saying what to keep.
 5. **Their files.** Each result comes as a link that works until its `expires_at`: save what to keep. `list_media_jobs` shows what they made before.
 6. **Good to know.** You see stills but cannot watch clips or hear sound, so the user judges those. Titles and logos go on in the user's editor, and a piece of several clips may end as the clips plus an edit list. Real people shown or voiced must have agreed.
@@ -134,7 +135,13 @@ With the clip, give the checklist (rules: What you can see) plus: each line on i
 ## Rules for every step
 
 - **Models.** Call `list_media_models` (with `type`, or `search` for a name, maker or task) and read a model's row first: `can`, `inputs` (the files a video model takes), `takes` (lengths, resolutions, shapes, `parameters`), `quality`, `notes`. Start from a recommended model (speech: see Voices), the first where two look alike. Never assume an id, a length or a limit.
-- **Draft first,** for a video, unless the recipe says otherwise: the shortest length that fits the action, the lowest resolution. Before a long or high-resolution video, say the model, length and resolution in one line and wait for a go. A draft shows the idea, not the finish, and a final is a new take, not the draft made sharper: say both.
+- **Brief first.** Before anything is made for a piece of more than one result, walk the user through it in one message: what it is for and where it runs, the look, the length, what must stay exact. Ask only what is missing and propose an answer to each question, since many do not know what they need. Then the plan in steps, what they approve at each. Wait for a go.
+- **One estimate,** in that same message: what the whole piece will cost in USD, as a range, one round of retakes included ("about $4 to $7: stills under $1, drafts $1, finals the rest"). Work it out from the rows: `price_from` times seconds times takes. That is the price at the lowest resolution: 720p is about twice 480p, 1080p four to six times. Once is enough: no price on every message, none for a single small request, and a new estimate only when the plan grows past the first.
+- **Draft first,** for a video, unless the recipe says otherwise: the shortest length that fits the action, the lowest resolution. Before a long or high-resolution video, say the model, length and resolution in one line and wait for a go. A draft shows the idea, not the finish. Offer the way to the final that fits:
+  - **The same clip, finished:** on a model whose drafts can be finished (`bytedance:ap/seedance-2.5` made with `parameters: {"draft": true}`, `kling:sg/kling-4.5-preview` made at 480p), pass `model` and `parameters: {"from_draft": "<the draft's id>"}` and nothing else: what the user approved comes back at 1080p. Do it soon, a draft can only be finished for a limited time.
+  - **The draft made bigger:** a video upscaler (`search` upscale) takes a small part of what a final does. Good for loose, painted or social looks; it does not bring back a label, small words or a face that the draft got wrong.
+  - **A new take** at 720p or 1080p, on any other model: it will differ from the draft, so say so.
+- **Spend where it shows.** Settle everything in stills, they cost cents. Remake only the shot that is wrong, not the film. 720p is enough for a phone feed. Try several ideas as drafts and finish only the one the user picks.
 - **Shape.** `aspect_ratio` where the model lists `aspect_ratios`, else a `size` of that shape (`size_constraints` say which it takes); on an edit, the picture's own size. A clip from an image takes its shape: leave `aspect_ratio` out. Ask where a place takes two shapes.
 - **Clip prompts.** One continuous shot per clip, always in this order: the starting state, in one clause when a first frame shows it; what happens, in order, with seconds where timing matters; one camera move, or "locked off"; what must stay the same; the sound line. Several shots go in one clip only where the recipe puts them there, or as a timed shot list on a model that makes sound and takes 15 seconds or more (`audio` in `can`, the lengths in `takes`): up to about six shots of two to three seconds, each with its seconds, its framing and what happens, and any spoken line in quotes with a delivery cue. Any other model gets one shot per clip. Check that the first frame allows the action (a cap still on, a busy hand, a shut door): if not, edit the frame or add the step and its seconds, and say which. For several clips, show all the prompts once before the first.
 - **Sound.** Where a model makes sound (`audio` in `can`), name only the sounds of the scene, in order ("Diegetic sound only: ..."), with no music words unless the recipe or the user asks for music. A sound switch, if any, is in `takes.parameters`: turn it on, unless the recipe wants a silent clip.

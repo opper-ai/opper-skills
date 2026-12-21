@@ -1,0 +1,11 @@
+interface:
+  display_name: "Versions of an ad"
+  short_description: "New openings for your ad"
+  default_prompt: "This ad works. Give me three new openings to test."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "opper-media"
+      description: "Opper Media: image, video, speech and transcription tools"
+      transport: "streamable_http"
+      url: "https://api.opper.ai/mcp/media-chatgpt"

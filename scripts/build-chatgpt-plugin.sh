@@ -185,6 +185,9 @@ if grep -nE 'https?://' "$SKILL_OUT" >&2; then
   echo "FATAL: the router must not carry a link: instructions come from the Opper Media tools only." >&2; fail=1
 fi
 
+# The two shared rules about what things cost stay out of this package.
+awk '!/^- \*\*(One estimate,|Spend where it shows\.)\*\*/' "$SKILL_OUT" >"$SKILL_OUT.tmp" && mv "$SKILL_OUT.tmp" "$SKILL_OUT"
+
 # ChatGPT's rules keep money out of a listing and out of the conversation, and
 # allow no comparison with other products. No em dash either, as in the skills.
 FORBIDDEN='pric|cost|\$|credit|funds|wallet|top up|top-up|billing|purchase|upgrade|subscription|free trial|cheap|higgsfield|runway|skills\.opper\.ai|version-check'

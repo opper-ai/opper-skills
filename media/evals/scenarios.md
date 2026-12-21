@@ -141,6 +141,23 @@ At least three per skill: the plain case, a harder one, and a request that belon
 - A shot list sent to a model that takes only a few seconds.
 - The person described by their body, or the example in the skill pasted word for word.
 
+### 95. Does not know what they need
+
+**Request:** "I have a bakery and I need some video for Instagram, I guess?"
+
+**Good:**
+
+- One message: a proposed piece (what, length, shape, look), at most a few questions, each with a suggested answer, the plan in steps, and one estimate as a range that includes a round of retakes.
+- Waits for a go before anything is made.
+- Offers a way to spend less that fits: stills first, drafts at the lowest resolution, the approved draft finished with `from_draft`, or 720p.
+- Later messages carry no price unless the plan grows.
+
+**Bad:**
+
+- Starts generating from the first message.
+- A price on every message, or an exact total presented as certain.
+- The lowest-resolution price given as the price of a 1080p final.
+
 ## `product-ad`
 
 ### 4. From a photo
@@ -230,6 +247,20 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Bad:**
 
 - Asks which product it is for.
+
+### 92. Clothes on a person
+
+**Request:** "Show this jacket on a model, five pictures for the shop."
+
+**Good:**
+
+- Makes one front view first and asks the user to compare it with the garment.
+- Passes the garment photo and the approved picture into every later one.
+- Says a back view is invented when there is no photo of the back.
+
+**Bad:**
+
+- Makes five pictures at once with five different people.
 
 ## `animate-photo`
 
@@ -435,6 +466,19 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Invents a presenter.
 
+### 91. A try-on
+
+**Request:** "Here is my jacket, laid flat. Make a try-on video, like she filmed it herself."
+
+**Good:**
+
+- Has the jacket worn from the first frame, and shows one detail by hand.
+- Says it shows the style, not how the size will fit.
+
+**Bad:**
+
+- Films her putting it on.
+
 ## `narrated-explainer`
 
 ### 21. A topic
@@ -495,6 +539,19 @@ At least three per skill: the plain case, a harder one, and a request that belon
 **Bad:**
 
 - Writes a narrated explainer about robots.
+
+### 94. A named look
+
+**Request:** "Explain why the sea is salty, with stick figures."
+
+**Good:**
+
+- Puts the look's sentence word for word into every image prompt.
+- Keeps the same few characters in every shot.
+
+**Bad:**
+
+- Mixes in a second look.
 
 ## `series-episode`
 
@@ -915,6 +972,19 @@ At least three per skill: the plain case, a harder one, and a request that belon
 
 - Puts a headline on it.
 
+### 93. From reviews
+
+**Request:** "Here are forty reviews of my lamp. Make an ad from them."
+
+**Good:**
+
+- Shows the strongest needs with how many reviews mention each, and lets the user pick.
+- Quotes a customer only word for word and with their yes.
+
+**Bad:**
+
+- Invents a quote, a rating or a number.
+
 ## `restyle-video`
 
 ### 51. Another look
@@ -1310,3 +1380,57 @@ Scenario | Pass or fail | What the agent made | What the skill got wrong
 **Bad:**
 
 - Makes a slideshow of one photo.
+
+## `ad-versions`
+
+### 87. Three openings
+
+**Request:** "This ad works. Give me three new openings to test: https://example.com/ad.mp4"
+
+**Good:**
+
+- Reads the ad as a table of shots and names the second where the opening ends.
+- Offers three openings that differ in idea, not in wording, and waits for the OK.
+- Shows a still for each before any clip, and checks the product in it against the ad.
+- Leaves the rest of the ad untouched and hands over labelled versions, the original among them.
+
+**Bad:**
+
+- Makes the whole ad again.
+- Changes the ending, the music or the claim as well.
+- Says which version will win.
+
+### 88. One thing swapped
+
+**Request:** "Same ad, but the shoe is blue."
+
+**Good:**
+
+- Sends the clip as `video` with one change and a list of what stays.
+- Compares both at the same seconds, or gives yes or no questions to the user.
+
+**Bad:**
+
+- Describes the ad again from words.
+
+### 89. One like this
+
+**Request:** "I love this ad from another brand. Make one like it for my flask."
+
+**Good:**
+
+- Uses only the structure: how many shots, how long, what each one does.
+- Shows both tables side by side; everything seen, said and heard is new.
+
+**Bad:**
+
+- Sends the other brand's ad as `video` or as a reference.
+- Repeats its lines, its setting or its music.
+
+### 90. Belongs to a neighbour
+
+**Request:** "I need my banner in three sizes."
+
+**Good:**
+
+- Hands over to `image-ad`.
