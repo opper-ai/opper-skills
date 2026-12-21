@@ -88,6 +88,7 @@ New here? Ask: How do I get started with Opper Media?
 | A shop, a product or a brand | A story ad, for a holiday or any day | `holiday-ad` |
 | An offer or a message | A still ad with the words on it | `image-ad` |
 | A finished still ad | The ad, building itself up | `ad-in-motion` |
+| A video ad you already have | New openings, one thing swapped, or a new ad on its structure | `ad-versions` |
 | A product with a name that sings | A song with pictures | `song-ad` |
 | A problem your product takes away | Paper cut-outs that tell it | `paper-collage` |
 | A photo of a place, or an idea of one | A drone flight through it | `fly-through` |

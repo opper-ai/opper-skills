@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "opper-media",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "Make images, video, speech and music in the conversation with your Opper account, with guided recipes for ads, product photos, explainers, episodes and voiceovers.",
   "author": {
     "name": "Opper Technology AB",

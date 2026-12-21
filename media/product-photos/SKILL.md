@@ -2,13 +2,13 @@
 name: product-photos
 description: >
   Product photo, product shot, packshot, lifestyle shot, listing image or a
-  full marketplace listing set. Use when the user wants still pictures of a
-  product for a store listing, a site, a post or a catalogue, from one or more
-  product photos or a description. For a still ad with an offer use image-ad;
+  full marketplace listing set, clothes shown on a person. Use when the user
+  wants still pictures of a product for a store listing, a site, a post or a
+  catalogue, from one or more product photos or a description. For a still ad with an offer use image-ad;
   for a video ad use product-ad; to make a still move use animate-photo.
 category: media
 metadata:
-  version: "2026-12-18"
+  version: "2026-12-21"
 ---
 
 # Product photos
@@ -44,13 +44,20 @@ Ask for a required one the user has not given.
    - **What is it like to own?** In use, no words.
    - Then, if there is something to say: the material, the box, the care.
    Make the first two, then wait: the second sets the background, typeface, text size and margins. Each later one takes the product photo **and** that picture as `reference_images`, "the same set as the second reference". Quote the words exactly, "no other words", nothing closer than a tenth of the width to an edge. Here the words belong to the picture: this is the exception to the rule on added words. The user reads them, and checks every fact, at phone size.
-6. **Finals.** For the ones the user keeps, pass the still as `image` at a higher `quality` or size ("same image, nothing changed"), so the final is the same picture.
-7. **Offer a next step:** animate one of them, or turn the set into an ad.
+6. **Clothes on a person.** From a flat photo of the garment (front, and back if a back view is wanted; without it the back is invented, so say so). Agree who wears it: an invented adult by default, described once in one fixed sentence (age, build, skin, hair), a real person only with their own photo and their yes. First one front view, buttoned or closed as in the photo, on a plain background, with `generate_image` on a model with `image_edit` in `can`, the garment photo as `reference_images`: name its pattern part by part, where each part sits, how many buttons and pockets, how long it is and what it is made of. Wait for the user to compare it with the garment. Then the other pictures (three-quarter, seated or walking, a close detail, a real place), each with the garment photo **and** the approved picture as `reference_images`. Say that these show the style, not the fit or the size. In a close detail leave hands out: the fabric is the subject. With a person in the picture, follow each limb: could a real ankle, hip, wrist or neck do this? If in doubt, or when the body adds nothing, show the product without one.
+7. **Finals.** For the ones the user keeps, pass the still as `image` at a higher `quality` or size ("same image, nothing changed"), so the final is the same picture.
+8. **Offer a next step:** animate one of them, or turn the set into an ad.
 
 ## Rules for every step
 
 - **Models.** Call `list_media_models` (with `type`, or `search` for a name, maker or task) and read a model's row first: `can`, `inputs` (the files a video model takes), `takes` (lengths, resolutions, shapes, `parameters`), `quality`, `notes`. Start from a recommended model (speech: see Voices), the first where two look alike. Never assume an id, a length or a limit.
-- **Draft first,** for a video, unless the recipe says otherwise: the shortest length that fits the action, the lowest resolution. Before a long or high-resolution video, say the model, length and resolution in one line and wait for a go. A draft shows the idea, not the finish, and a final is a new take, not the draft made sharper: say both.
+- **Brief first.** Before anything is made for a piece of more than one result, walk the user through it in one message: what it is for and where it runs, the look, the length, what must stay exact. Ask only what is missing and propose an answer to each question, since many do not know what they need. Then the plan in steps, what they approve at each. Wait for a go.
+- **One estimate,** in that same message: what the whole piece will cost in USD, as a range, one round of retakes included ("about $4 to $7: stills under $1, drafts $1, finals the rest"). Work it out from the rows: `price_from` times seconds times takes. That is the price at the lowest resolution: 720p is about twice 480p, 1080p four to six times. Once is enough: no price on every message, none for a single small request, and a new estimate only when the plan grows past the first.
+- **Draft first,** for a video, unless the recipe says otherwise: the shortest length that fits the action, the lowest resolution. Before a long or high-resolution video, say the model, length and resolution in one line and wait for a go. A draft shows the idea, not the finish. Offer the way to the final that fits:
+  - **The same clip, finished:** on a model whose drafts can be finished (`bytedance:ap/seedance-2.5` made with `parameters: {"draft": true}`, `kling:sg/kling-4.5-preview` made at 480p), pass `model` and `parameters: {"from_draft": "<the draft's id>"}` and nothing else: what the user approved comes back at 1080p. Do it soon, a draft can only be finished for a limited time.
+  - **The draft made bigger:** a video upscaler (`search` upscale) takes a small part of what a final does. Good for loose, painted or social looks; it does not bring back a label, small words or a face that the draft got wrong.
+  - **A new take** at 720p or 1080p, on any other model: it will differ from the draft, so say so.
+- **Spend where it shows.** Settle everything in stills, they cost cents. Remake only the shot that is wrong, not the film. 720p is enough for a phone feed. Try several ideas as drafts and finish only the one the user picks.
 - **Shape.** `aspect_ratio` where the model lists `aspect_ratios`, else a `size` of that shape (`size_constraints` say which it takes); on an edit, the picture's own size. A clip from an image takes its shape: leave `aspect_ratio` out. Ask where a place takes two shapes.
 - **Clip prompts.** One continuous shot per clip, always in this order: the starting state, in one clause when a first frame shows it; what happens, in order, with seconds where timing matters; one camera move, or "locked off"; what must stay the same; the sound line. Several shots go in one clip only where the recipe puts them there, or as a timed shot list on a model that makes sound and takes 15 seconds or more (`audio` in `can`, the lengths in `takes`): up to about six shots of two to three seconds, each with its seconds, its framing and what happens, and any spoken line in quotes with a delivery cue. Any other model gets one shot per clip. Check that the first frame allows the action (a cap still on, a busy hand, a shut door): if not, edit the frame or add the step and its seconds, and say which. For several clips, show all the prompts once before the first.
 - **Sound.** Where a model makes sound (`audio` in `can`), name only the sounds of the scene, in order ("Diegetic sound only: ..."), with no music words unless the recipe or the user asks for music. A sound switch, if any, is in `takes.parameters`: turn it on, unless the recipe wants a silent clip.

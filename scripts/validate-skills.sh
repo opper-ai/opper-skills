@@ -116,8 +116,10 @@ done
 # skills.opper.ai link, no other link) and repeats the same rules as every
 # other media skill. A recipe read through the tools themselves
 # (list_media_models with recipe, which the ChatGPT package's router does) is
-# not outside: it is the server's copy of these same files. They say nothing about what things cost (the
-# user sees that in their Opper account) and name no other product.
+# not outside: it is the server's copy of these same files. They name no other product, and talk about
+# what things cost in two shared rules only: the one estimate that comes with a
+# plan, and how to spend less. Nowhere else: the user sees the rest in their
+# Opper account.
 MEDIA_FORBIDDEN='pric|cost|\$|credit|funds|wallet|top up|top-up|billing|purchase|upgrade|cheap|higgsfield|runway'
 
 rules_of() { awk '/^## Rules for every step$/{on=1} on{print}' "$1"; }
@@ -137,7 +139,8 @@ for skill_file in "$REPO_ROOT"/media/*/SKILL.md; do
     echo "ERROR: media/$name/SKILL.md has an em dash"
     errors=$((errors + 1))
   fi
-  if hits="$(grep -inE "$MEDIA_FORBIDDEN" "$skill_file" "$REPO_ROOT/media/$name/agents/openai.yaml" 2>/dev/null)"; then
+  if hits="$(grep -inE "$MEDIA_FORBIDDEN" "$skill_file" "$REPO_ROOT/media/$name/agents/openai.yaml" 2>/dev/null |
+      awk '{ l = $0; gsub(/[*]/, "", l) } l !~ /SKILL\.md:[0-9]+:- (One estimate,|Spend where it shows\.)/ || tolower(l) ~ /higgsfield|runway/' | grep .)"; then
     echo "ERROR: media/$name talks about money or names another product:"
     echo "$hits" | cut -c1-160
     errors=$((errors + 1))
